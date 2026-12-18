@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة التحكم — تلقي</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body data-page="dash">
+
+<!-- ============ الدخول ============ -->
+<section class="login" id="loginView" hidden>
+  <span class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4L6 8Z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg>
+  </span>
+  <h1>لوحة تحكم تلقي</h1>
+  <p class="sub">دخول المشرف بس</p>
+  <form id="loginForm" novalidate>
+    <label class="field">
+      <span>الإيميل</span>
+      <input id="lEmail" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com" required>
+    </label>
+    <label class="field">
+      <span>الباسورد</span>
+      <input id="lPass" type="password" autocomplete="current-password" dir="ltr" required>
+    </label>
+    <button class="btn btn-primary" id="loginBtn" type="submit">دخول</button>
+    <p class="msg" id="loginMsg" hidden></p>
+  </form>
+</section>
+
+<!-- ============ اللوحة ============ -->
+<div class="dash-wrap" id="dashView" hidden>
+  <div class="dash-top">
+    <a class="brand" href="index.html">
+      <span class="logo" style="width:34px;height:34px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4L6 8Z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg>
+      </span>
+      <span class="brand-name">تلقي</span>
+    </a>
+    <span class="who" id="whoami"></span>
+    <button class="out" id="logoutBtn" type="button">خروج</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabOrders" aria-selected="true">الطلبات</button>
+    <button type="button" role="tab" id="tabProducts" aria-selected="false">المنتجات</button>
+  </div>
+
+  <!-- ---------- الطلبات ---------- -->
+  <section id="ordersView">
+    <div class="stats">
+      <div class="stat"><div class="k">طلبات النهاردة</div><div class="v" id="statDayCount">0</div></div>
+      <div class="stat"><div class="k">مبيعات النهاردة</div><div class="v" id="statDayTotal">0</div></div>
+      <div class="stat"><div class="k">طلبات الشهر</div><div class="v" id="statMonCount">0</div></div>
+      <div class="stat"><div class="k">مبيعات الشهر</div><div class="v" id="statMonTotal">0</div></div>
+    </div>
+
+    <div class="filters" id="filters"></div>
+    <div id="ordersList"></div>
+    <div class="blank" id="ordersBlank" hidden>
+      <b>مفيش طلبات هنا</b>
+      أول ما حد يطلب من الموقع، الطلب هيظهر في اللحظة دي.
+    </div>
+  </section>
+
+  <!-- ---------- المنتجات ---------- -->
+  <section id="productsView" hidden>
+    <button class="btn btn-primary p-add" id="addProductBtn" type="button">+ ضيف منتج جديد</button>
+    <div id="productsList"></div>
+    <div class="blank" id="productsBlank" hidden>
+      <b>مفيش منتجات لسه</b>
+      اضغط «ضيف منتج جديد» وابدأ حط منتجاتك.
+    </div>
+  </section>
+</div>
+
+<!-- ============ شيت المنتج ============ -->
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">منتج جديد<button type="button" id="sheetClose" aria-label="قفل">×</button></h2>
+    <form id="prodForm" novalidate>
+      <label class="field">
+        <span>اسم المنتج</span>
+        <input id="pName" type="text" required>
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>السعر (ج.م)</span>
+          <input id="pPrice" type="number" inputmode="decimal" min="0" step="1" required>
+        </label>
+        <label class="field">
+          <span>السعر قبل الخصم (اختياري)</span>
+          <input id="pOld" type="number" inputmode="decimal" min="0" step="1" placeholder="0">
+        </label>
+      </div>
+      <label class="field">
+        <span>القسم</span>
+        <select id="pCat"></select>
+      </label>
+      <label class="field">
+        <span>وصف قصير (اختياري)</span>
+        <textarea id="pDesc" rows="2"></textarea>
+      </label>
+      <div class="photo">
+        <div class="pv" id="pPrev">صورة</div>
+        <div>
+          <label for="pPhoto">صورة المنتج — من الكاميرا أو الاستوديو</label>
+          <input id="pPhoto" type="file" accept="image/*">
+          <div class="meta" style="font-size:12.5px;color:var(--ink-2);margin-top:4px">لو سبتها فاضية، الصورة القديمة بتفضل زي ما هي.</div>
+        </div>
+      </div>
+      <p class="err" id="pErr" hidden></p>
+      <button class="btn btn-primary" id="pSave" type="submit">حفظ المنتج</button>
+    </form>
+  </div>
+</div>
+
+<div class="dash-toast" id="dashToast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
