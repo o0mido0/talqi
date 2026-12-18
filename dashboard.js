@@ -92,15 +92,12 @@
   }
 
   function signIn(email, pass) {
-    return sbFetch('/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      body: { email: email, password: pass }
-    }).then(function (d) {
+    return fbSignIn(email, pass).then(function (d) {
       saveSession({
-        access_token: d.access_token,
-        refresh_token: d.refresh_token,
-        expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
-        email: (d.user && d.user.email) || email
+        idToken: d.idToken,
+        refreshToken: d.refreshToken,
+        expiresAt: d.expiresAt,
+        email: d.email || email
       });
       return state.session;
     });
@@ -108,35 +105,30 @@
 
   function refreshSession() {
     var s = state.session || loadSession();
-    if (!s || !s.refresh_token) return Promise.reject(new Error('no session'));
-    return sbFetch('/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      body: { refresh_token: s.refresh_token }
-    }).then(function (d) {
+    if (!s || !s.refreshToken) return Promise.reject(new Error('no session'));
+    return fbRefresh(s.refreshToken).then(function (d) {
       saveSession({
-        access_token: d.access_token,
-        refresh_token: d.refresh_token,
-        expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
-        email: (d.user && d.user.email) || s.email
+        idToken: d.idToken,
+        refreshToken: d.refreshToken,
+        expiresAt: d.expiresAt,
+        email: s.email
       });
       return state.session;
     });
   }
 
-  /* طلب لقاعدة البيانات بتوكن الدخول، وبيجدده لو انتهى */
-  function api(path, opts) {
-    opts = opts || {};
+  /* بينفذ طلب على قاعدة البيانات بتوكن الدخول، ويجدده لو انتهى */
+  function withToken(fn) {
     var s = state.session;
-    function run() {
-      opts.token = state.session.access_token;
-      return sbFetch(path, opts);
-    }
     if (!s) return Promise.reject(new Error('no session'));
-    if (s.expires_at && s.expires_at - 60000 < Date.now()) {
+    function run() { return fn(state.session.idToken); }
+    if (s.expiresAt && s.expiresAt - 60000 < Date.now()) {
       return refreshSession().then(run);
     }
     return run().catch(function (err) {
-      if (err.status === 401) return refreshSession().then(run);
+      if (err && (err.status === 401 || err.status === 403)) {
+        return refreshSession().then(run);
+      }
       throw err;
     });
   }
@@ -158,8 +150,9 @@
 
   /* ---------- الطلبات ---------- */
   function loadOrders() {
-    return api('/rest/v1/' + sbTable('orders') + '?select=*&order=created_at.desc&limit=300')
-      .then(function (rows) { state.orders = rows || []; });
+    return withToken(function (t) {
+      return fsQueryDesc(window.FB.colOrders, 'createdAt', t, 300);
+    }).then(function (rows) { state.orders = rows || []; });
   }
 
   function dayStart(d) {
@@ -175,7 +168,7 @@
     var dayC = 0, dayT = 0, monC = 0, monT = 0;
     state.orders.forEach(function (o) {
       if (o.status === 'canceled') return;
-      var t = new Date(o.created_at);
+      var t = new Date(o.createdAt);
       if (t >= monthStart) { monC++; monT += Number(o.total || 0); }
       if (t >= today) { dayC++; dayT += Number(o.total || 0); }
     });
@@ -222,7 +215,7 @@
     return '<article class="order ' + esc(st) + '" data-order="' + o.id + '">' +
       '<div class="o-head">' +
         '<span class="o-no">طلب #' + o.id + '</span>' +
-        '<span class="o-time">' + esc(fmtWhen(o.created_at)) + '</span>' +
+        '<span class="o-time">' + esc(fmtWhen(o.createdAt)) + '</span>' +
         '<span class="pill ' + esc(st) + '">' + esc(statusLabel(st)) + '</span>' +
       '</div>' +
       '<div class="o-cust">' +
@@ -258,10 +251,8 @@
     var before = o.status;
     o.status = status;
     renderOrders();
-    api('/rest/v1/' + sbTable('orders') + '?id=eq.' + encodeURIComponent(id), {
-      method: 'PATCH',
-      body: { status: status, updated_at: new Date().toISOString() },
-      prefer: 'return=minimal'
+    withToken(function (t) {
+      return fsPatch(window.FB.colOrders, id, { status: status, updatedAt: new Date() }, t);
     }).then(function () {
       toast('الحالة اتغيرت لـ ' + statusLabel(status));
     }).catch(function () {
@@ -275,7 +266,7 @@
     var o = state.orders.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!o) return;
     if (!confirm('تحذف الطلب #' + id + ' نهائي؟')) return;
-    api('/rest/v1/' + sbTable('orders') + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=minimal' })
+    withToken(function (t) { return fsDelete(window.FB.colOrders, id, t); })
       .then(function () {
         state.orders = state.orders.filter(function (x) { return String(x.id) !== String(id); });
         renderOrders();
@@ -286,8 +277,16 @@
 
   /* ---------- المنتجات ---------- */
   function loadProducts() {
-    return api('/rest/v1/' + sbTable('products') + '?select=*&order=sort.asc,created_at.asc')
-      .then(function (rows) { state.products = rows || []; });
+    return withToken(function (t) {
+      return fsList(window.FB.colProducts, t, 300);
+    }).then(function (rows) {
+      rows.sort(function (a, b) {
+        var sa = Number(a.sort || 0), sb = Number(b.sort || 0);
+        if (sa !== sb) return sa - sb;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+      state.products = rows;
+    });
   }
 
   function prodHtml(p) {
@@ -328,10 +327,8 @@
     var next = p.available === false;
     p.available = next;
     renderProducts();
-    api('/rest/v1/' + sbTable('products') + '?id=eq.' + encodeURIComponent(id), {
-      method: 'PATCH',
-      body: { available: next, updated_at: new Date().toISOString() },
-      prefer: 'return=minimal'
+    withToken(function (t) {
+      return fsPatch(window.FB.colProducts, id, { available: next, updatedAt: new Date() }, t);
     }).then(function () {
       toast(next ? 'المنتج بقى ظاهر في المتجر' : 'المنتج اتخبى من المتجر');
     }).catch(function () {
@@ -345,7 +342,7 @@
     var p = state.products.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!p) return;
     if (!confirm('تحذف «' + p.name + '» نهائي؟')) return;
-    api('/rest/v1/' + sbTable('products') + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=minimal' })
+    withToken(function (t) { return fsDelete(window.FB.colProducts, id, t); })
       .then(function () {
         state.products = state.products.filter(function (x) { return String(x.id) !== String(id); });
         renderProducts();
@@ -405,21 +402,13 @@
     });
   }
 
-  function uploadPhoto(blob) {
-    var name = 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
-    var url = window.SB.url + '/storage/v1/object/' + (window.SB.bucket || 'products') + '/' + name;
-    return fetch(url, {
-      method: 'POST',
-      headers: {
-        apikey: window.SB.key,
-        Authorization: 'Bearer ' + state.session.access_token,
-        'Content-Type': 'image/jpeg',
-        'x-upsert': 'true'
-      },
-      body: blob
-    }).then(function (r) {
-      if (!r.ok) throw new Error('upload ' + r.status);
-      return window.SB.url + '/storage/v1/object/public/' + (window.SB.bucket || 'products') + '/' + name;
+  /* الصورة بتتحول لنص جوه قاعدة البيانات (مفيش مخزن ملفات منفصل) */
+  function blobToDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onerror = reject;
+      r.onload = function () { resolve(String(r.result || '')); };
+      r.readAsDataURL(blob);
     });
   }
 
@@ -443,7 +432,7 @@
     btn.disabled = true;
     btn.textContent = 'جاري الحفظ…';
 
-    var photoStep = state.photoBlob ? uploadPhoto(state.photoBlob) : Promise.resolve(null);
+    var photoStep = state.photoBlob ? blobToDataUrl(state.photoBlob) : Promise.resolve(null);
 
     photoStep.then(function (imgUrl) {
       var p = state.editing;
@@ -454,19 +443,21 @@
         cat: cat,
         descr: descr,
         sample: false,
-        updated_at: new Date().toISOString()
+        updatedAt: new Date()
       };
       if (imgUrl) body.img = imgUrl;
-      if (p) {
-        return api('/rest/v1/' + sbTable('products') + '?id=eq.' + encodeURIComponent(p.id), {
-          method: 'PATCH', body: body, prefer: 'return=minimal'
-        });
-      }
-      body.id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      body.img = imgUrl || '';
-      body.available = true;
-      body.sort = state.products.length;
-      return api('/rest/v1/' + sbTable('products'), { method: 'POST', body: body, prefer: 'return=minimal' });
+      return withToken(function (t) {
+        if (p) {
+          body.img = imgUrl || p.img || '';
+          return fsPatch(window.FB.colProducts, p.id, body, t);
+        }
+        var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        body.img = imgUrl || '';
+        body.available = true;
+        body.sort = state.products.length;
+        body.createdAt = new Date();
+        return fsSet(window.FB.colProducts, id, body, t);
+      });
     }).then(function () {
       closeSheet();
       return loadProducts().then(function () {
