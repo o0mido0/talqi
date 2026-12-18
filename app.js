@@ -64,20 +64,40 @@
         price: Number(p.price),
         old: p.old ? Number(p.old) : 0,
         img: p.img ? String(p.img) : '',
-        desc: p.desc ? String(p.desc) : '',
-        sample: p.sample === true
+        desc: (p.desc || p.descr) ? String(p.desc || p.descr) : '',
+        sample: p.sample === true,
+        available: p.available !== false
       };
     });
   }
 
-  function loadCatalogue() {
+  /* الأول من قاعدة البيانات عشان أي تعديل من لوحة التحكم يظهر في اللحظة،
+     ولو قاعدة البيانات مش متاحة بنرجع لملف products.json، وبعدها للنسخة المحفوظة. */
+  function fromDb() {
+    if (!window.SB || !window.SB.url || !window.SB.key) return Promise.reject(new Error('no db'));
+    return fetch(window.SB.url + '/rest/v1/' + sbTable('products') + '?select=*&order=sort.asc,created_at.asc', {
+      headers: { apikey: window.SB.key },
+      cache: 'no-store'
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function fromFile() {
     return fetch('products.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
       .then(function (data) {
-        var list = cleanList(Array.isArray(data) ? data : (data && data.products));
+        return Array.isArray(data) ? data : (data && data.products);
+      });
+  }
+
+  function loadCatalogue() {
+    return fromDb().catch(fromFile)
+      .then(function (data) {
+        var list = cleanList(data);
         PRODUCTS = list;
         loadState = 'ok';
         try { localStorage.setItem(PCACHE, JSON.stringify(list)); } catch (e) {}
@@ -182,6 +202,74 @@
     return out.join('\n');
   }
 
+  /* ---------- حفظ الطلب ----------
+     الطلب بيتسجل الأول على السيرفر، وبعد كده بنفتح واتساب.
+     لو النت قطع، الطلب بيتحفظ في الموبايل وبيتبعت لوحده بعدين. */
+  var PENDING = 'talqi_pending_orders_v1';
+
+  function orderPayload(lines, info) {
+    var items = lines.map(function (l) {
+      return { id: l.product.id, name: l.product.name, qty: l.qty, price: Number(l.product.price) };
+    });
+    var total = 0;
+    items.forEach(function (it) { total += it.qty * it.price; });
+    return {
+      name: info.name,
+      phone: info.phone,
+      address: info.address,
+      note: info.notes || '',
+      items: items,
+      total: total
+    };
+  }
+
+  function postOrder(payload) {
+    if (!window.SB || !window.SB.url || !window.SB.key) return Promise.reject(new Error('no db'));
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
+    return fetch(window.SB.url + '/rest/v1/' + sbTable('orders'), {
+      method: 'POST',
+      headers: {
+        apikey: window.SB.key,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return true;
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function queueOrder(payload) {
+    try {
+      var q = JSON.parse(localStorage.getItem(PENDING) || '[]');
+      if (!Array.isArray(q)) q = [];
+      q.push(payload);
+      localStorage.setItem(PENDING, JSON.stringify(q.slice(-20)));
+    } catch (e) {}
+  }
+
+  function saveOrder(payload) {
+    return postOrder(payload).catch(function (err) { queueOrder(payload); throw err; });
+  }
+
+  function flushOrders() {
+    var q = null;
+    try { q = JSON.parse(localStorage.getItem(PENDING) || '[]'); } catch (e) { return; }
+    if (!Array.isArray(q) || !q.length) return;
+    var rest = [];
+    (function next(i) {
+      if (i >= q.length) {
+        try { localStorage.setItem(PENDING, JSON.stringify(rest)); } catch (e) {}
+        return;
+      }
+      postOrder(q[i]).then(function () { next(i + 1); }, function () { rest.push(q[i]); next(i + 1); });
+    })(0);
+  }
+
   /* ---------- بيانات المتجر المشتركة ---------- */
   function applyStore() {
     var names = document.querySelectorAll('.brand-name');
@@ -220,6 +308,7 @@
 
     function paint() {
       var list = PRODUCTS.filter(function (p) {
+        if (p.available === false) return false;
         if (state.cat !== 'all' && p.cat !== state.cat) return false;
         if (!state.q) return true;
         var hay = norm(p.name + ' ' + (p.desc || '') + ' ' + catName(p.cat));
@@ -359,6 +448,12 @@
     });
 
     paintBar();
+    if (p.available === false) {
+      var ab = el('addBtn');
+      if (ab) { ab.disabled = true; ab.textContent = 'المنتج مش متوفر حاليًا'; }
+      var wd = el('waDirect');
+      if (wd) wd.style.display = 'none';
+    }
   }
 
   /* ---------- صفحة السلة ---------- */
@@ -449,12 +544,34 @@
       if (!cartLines().length) { paint(); return; }
       if (!waReady()) { waNotSet(); return; }
 
-      var url = waLink(orderText(cartLines(), { name: name, phone: phone, address: addr }));
+      var noteEl = el('fNote');
+      var info = {
+        name: name,
+        phone: phone,
+        address: addr,
+        notes: noteEl ? noteEl.value.trim() : ''
+      };
+      var lines = cartLines();
+      var url = waLink(orderText(lines, info));
       el('reopenWa').href = url;
-      window.open(url, '_blank', 'noopener');
-      body.hidden = true;
-      done.hidden = false;
-      window.scrollTo(0, 0);
+
+      /* بنسجل الطلب الأول، وبعدها بنفتح واتساب — حتى لو التسجيل اتأخر */
+      var btn = el('sendBtn');
+      var btnHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'بنسجّل الطلب…';
+
+      function proceed() {
+        btn.disabled = false;
+        btn.innerHTML = btnHtml;
+        window.open(url, '_blank', 'noopener');
+        body.hidden = true;
+        done.hidden = false;
+        window.scrollTo(0, 0);
+      }
+
+      saveOrder(orderPayload(lines, info)).then(proceed, proceed);
+      setTimeout(function () { if (btn.disabled) proceed(); }, 9000);
     });
 
     paint();
@@ -463,6 +580,7 @@
   /* ---------- تشغيل ---------- */
   function boot() {
     applyStore();
+    flushOrders();
     loadCatalogue().then(function () {
       var page = document.body.getAttribute('data-page');
       if (page === 'home') renderHome();
