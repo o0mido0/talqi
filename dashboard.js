@@ -214,7 +214,7 @@
     }).join('');
     return '<article class="order ' + esc(st) + '" data-order="' + o.id + '">' +
       '<div class="o-head">' +
-        '<span class="o-no">طلب #' + o.id + '</span>' +
+        '<span class="o-no">' + (o.code ? esc(o.code) : 'طلب #' + esc(o.id)) + '</span>' +
         '<span class="o-time">' + esc(fmtWhen(o.createdAt)) + '</span>' +
         '<span class="pill ' + esc(st) + '">' + esc(statusLabel(st)) + '</span>' +
       '</div>' +
