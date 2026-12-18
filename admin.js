@@ -221,7 +221,8 @@
     }
 
     list.innerHTML = state.products.map(function (p) {
-      var src = p.img || '';
+      var pend = state.images[p.id];
+      var src = (pend && pend.preview) ? pend.preview : (p.img || '');
       var pic = src
         ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
         : 'مفيش صورة';
