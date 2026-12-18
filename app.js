@@ -247,9 +247,13 @@
       if (!list.length) {
         var msg = emptyBox.querySelector('p:last-child');
         if (msg) {
-          msg.textContent = loadState === 'failed'
-            ? 'مش قادرين نحمّل المنتجات دلوقتي. اتأكد من النت وجرّب تحديث الصفحة.'
-            : 'مفيش منتج بالاسم ده. جرّب كلمة تانية أو اختار قسم من فوق.';
+          if (loadState === 'failed') {
+            msg.textContent = 'مش قادرين نحمّل المنتجات دلوقتي. اتأكد من النت وجرّب تحديث الصفحة.';
+          } else if (!state.q && state.cat === 'all') {
+            msg.textContent = 'المتجر لسه بيتجهز — أول منتجات هتظهر هنا قريب.';
+          } else {
+            msg.textContent = 'مفيش منتج بالاسم ده. جرّب كلمة تانية أو اختار قسم من فوق.';
+          }
         }
       }
       count.textContent = list.length + ' منتج';
