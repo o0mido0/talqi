@@ -484,8 +484,10 @@
       var total = cartTotal();
       el('subtotal').textContent = money(total);
       el('total').textContent = money(total);
-      el('payLine').textContent = S.payNote || 'الدفع عند الاستلام';
-      el('shipNote').textContent = 'بيتفق عليه في واتساب';
+      var pl = el('payLine') || el('payLine2');
+      if (pl) pl.textContent = S.payNote || 'الدفع عند الاستلام';
+      var sn = el('shipNote');
+      if (sn) sn.textContent = 'بيتفق عليه في واتساب';
     }
 
     el('lines').addEventListener('click', function (e) {
