@@ -926,6 +926,15 @@
   function boot() {
     if (booted) return;
     booted = true;
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { cached = null; }
+    var list = cleanList(cached);
+    if (list.length) {
+      state.products = list;
+      state.loading = false;
+      state.source = 'cache';
+      render();
+    }
     if (state.auth) {
       loadProfile().then(function () { render(); });
     }
