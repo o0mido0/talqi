@@ -2,6 +2,15 @@
   "updated": "2026-12-18",
   "products": [
     {
+      "id": "p-testadmin01",
+      "name": "منتج تجربة صفحة الإدارة",
+      "price": 99,
+      "old": 0,
+      "cat": "home",
+      "desc": "ده منتج تجربة، هيتشال بعد التأكد إن النشر شغال.",
+      "img": "images/p-testadmin01.jpg"
+    },
+    {
       "id": "drawer-organizer",
       "name": "منظّم أدراج قماشي 6 خانات",
       "cat": "home",
