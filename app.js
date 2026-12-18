@@ -74,15 +74,17 @@
   /* الأول من قاعدة البيانات عشان أي تعديل من لوحة التحكم يظهر في اللحظة،
      ولو قاعدة البيانات مش متاحة بنرجع لملف products.json، وبعدها للنسخة المحفوظة. */
   function fromDb() {
-    if (!window.SB || !window.SB.url || !window.SB.key) return Promise.reject(new Error('no db'));
-    return fetch(window.SB.url + '/rest/v1/' + sbTable('products') + '?select=*&order=sort.asc,created_at.asc', {
-      headers: { apikey: window.SB.key },
-      cache: 'no-store'
-    }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
+    if (!window.fsList) return Promise.reject(new Error('no db'));
+    return fsList(window.FB.colProducts, null, 300).then(function (rows) {
+      rows.sort(function (a, b) {
+        var sa = Number(a.sort || 0), sb = Number(b.sort || 0);
+        if (sa !== sb) return sa - sb;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+      return rows;
     });
   }
+
   function fromFile() {
     return fetch('products.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) {
@@ -219,27 +221,19 @@
       address: info.address,
       note: info.notes || '',
       items: items,
-      total: total
+      total: total,
+      status: 'new',
+      createdAt: new Date()
     };
   }
 
   function postOrder(payload) {
-    if (!window.SB || !window.SB.url || !window.SB.key) return Promise.reject(new Error('no db'));
+    if (!window.fsAdd) return Promise.reject(new Error('no db'));
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
-    return fetch(window.SB.url + '/rest/v1/' + sbTable('orders'), {
-      method: 'POST',
-      headers: {
-        apikey: window.SB.key,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal'
-      },
-      body: JSON.stringify(payload),
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) {
+    return fsAdd(window.FB.colOrders, payload, null).then(function (d) {
       clearTimeout(timer);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return true;
+      return d;
     }, function (e) { clearTimeout(timer); throw e; });
   }
 
