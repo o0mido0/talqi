@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="dashboard.css?v=4">
+<link rel="stylesheet" href="dashboard.css?v=5">
 </head>
 <body data-page="dash">
 
@@ -50,6 +50,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabOrders" aria-selected="true">الطلبات</button>
     <button type="button" role="tab" id="tabProducts" aria-selected="false">المنتجات</button>
+    <button type="button" role="tab" id="tabLayout" aria-selected="false">الأقسام والبنرات</button>
   </div>
 
   <!-- ---------- الطلبات ---------- -->
@@ -69,6 +70,23 @@
     </div>
   </section>
 
+  <!-- ---------- الأقسام والبنرات ---------- -->
+  <section id="layoutView" hidden>
+    <div class="lsec">
+      <div class="lsec-head"><h2>الأقسام</h2><button class="btn btn-primary btn-sm" id="addCatBtn" type="button">+ قسم جديد</button></div>
+      <p class="lsec-note">الأقسام اللي بتظهر في الرئيسية وفي صفحة «الأقسام». الترتيب من فوق لتحت زي ما هو هنا.</p>
+      <div id="catsList"></div>
+      <div class="blank" id="catsBlank" hidden><b>مفيش أقسام مضافة</b>المتجر شغال دلوقتي بأقسام الملف الأساسي. ضيف قسم وهيبقى هو المعتمد.</div>
+    </div>
+
+    <div class="lsec">
+      <div class="lsec-head"><h2>البنرات</h2><button class="btn btn-primary btn-sm" id="addBanBtn" type="button">+ بنر جديد</button></div>
+      <p class="lsec-note">بنر الرئيسية الكبير، وكمان عنوان وصورة صف «عروض النهاردة» وصف «وصل جديد».</p>
+      <div id="bansList"></div>
+      <div class="blank" id="bansBlank" hidden><b>مفيش بنرات</b>المتجر شغال بالبنر الافتراضي لحد ما تضيف بنر.</div>
+    </div>
+  </section>
+
   <!-- ---------- المنتجات ---------- -->
   <section id="productsView" hidden>
     <button class="btn btn-primary p-add" id="addProductBtn" type="button">+ ضيف منتج جديد</button>
@@ -78,6 +96,60 @@
       اضغط «ضيف منتج جديد» وابدأ حط منتجاتك.
     </div>
   </section>
+</div>
+
+<!-- ============ شيت القسم/البنر ============ -->
+<div class="sheet-bg" id="itemBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="itemTitle">
+    <h2 id="itemTitle">قسم جديد<button type="button" id="itemClose" aria-label="قفل">×</button></h2>
+    <form id="itemForm" novalidate>
+      <label class="field" id="fNameWrap">
+        <span id="fNameLabel">اسم القسم</span>
+        <input id="iName" type="text" required>
+      </label>
+      <label class="field" id="fIconWrap">
+        <span>الشكل</span>
+        <select id="iIcon">
+          <option value="box">صندوق</option>
+          <option value="grid">شبكة</option>
+          <option value="phone">موبايل</option>
+          <option value="shield">درع</option>
+          <option value="cart">سلة</option>
+          <option value="bag">شنطة</option>
+          <option value="home">بيت</option>
+          <option value="pin">مكان</option>
+          <option value="chat">شات</option>
+          <option value="check">علامة صح</option>
+        </select>
+      </label>
+      <label class="field" id="fSlotWrap">
+        <span>مكان البنر</span>
+        <select id="iSlot">
+          <option value="hero">بنر الرئيسية الكبير</option>
+          <option value="offers">صف عروض النهاردة</option>
+          <option value="new">صف وصل جديد</option>
+        </select>
+      </label>
+      <label class="field" id="fSubWrap">
+        <span>سطر تحت العنوان (اختياري)</span>
+        <input id="iSub" type="text" placeholder="مثال: خصومات لحد آخر الشهر">
+      </label>
+      <label class="field" id="fLinkWrap">
+        <span>لينك (اختياري)</span>
+        <input id="iLink" type="text" dir="ltr" placeholder="#/c/home أو #/p/charger-20w">
+      </label>
+      <div class="photo">
+        <div class="pv" id="iPrev">صورة</div>
+        <div>
+          <label for="iPhoto">صورة القسم أو البنر — من الكاميرا أو الاستوديو</label>
+          <input id="iPhoto" type="file" accept="image/*">
+          <div class="meta" style="font-size:12.5px;color:var(--ink-2);margin-top:4px">لو سبتها فاضية، الصورة القديمة بتفضل زي ما هي.</div>
+        </div>
+      </div>
+      <p class="err" id="iErr" hidden></p>
+      <button class="btn btn-primary" id="iSave" type="submit">حفظ</button>
+    </form>
+  </div>
 </div>
 
 <!-- ============ شيت المنتج ============ -->
@@ -125,6 +197,7 @@
 
 <script src="config.js"></script>
 <script src="db.js?v=4"></script>
-<script src="dashboard.js?v=4"></script>
+<script src="dashboard.js?v=5"></script>
+<script src="layout.js?v=1"></script>
 </body>
 </html>
