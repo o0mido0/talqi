@@ -1,18 +1,26 @@
 {
-  "name": "تلقي",
+  "id": "/talqi/",
+  "name": "تلقي — كل اللي البيت محتاجه",
   "short_name": "تلقي",
-  "description": "تلقي — كل اللي البيت محتاجه في مكان واحد. اطلب على واتساب والدفع عند الاستلام.",
+  "description": "تلقي: أدوات منزلية وإلكترونيات ومستلزمات للبيت. اطلب من الموبايل والدفع عند الاستلام.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "index.html",
-  "scope": ".",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#f6f4ef",
+  "background_color": "#f7f2e8",
   "theme_color": "#0f6b5c",
+  "categories": ["shopping"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "السلة", "url": "./#/cart", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "طلباتي", "url": "./#/orders", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
