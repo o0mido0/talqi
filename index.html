@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلقي — كل اللي البيت محتاجه</title>
+<meta name="description" content="تلقي: أدوات منزلية وإلكترونيات ومستلزمات للبيت. اطلب على واتساب، والدفع عند الاستلام.">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4L6 8Z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg>
+      </span>
+      <span class="brand-name">تلقي</span>
+    </a>
+    <a class="cart-btn" href="cart.html" aria-label="السلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4L6 8Z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg>
+      <span class="cart-count" id="cartCount" hidden>0</span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1 class="hero-title" id="heroTitle">كل اللي البيت محتاجه في مكان واحد</h1>
+    <p class="hero-sub" id="heroSub">اطلب في دقيقة على واتساب، وادفع لما الطلب يوصلك.</p>
+    <a class="hero-cta" href="#products">اتفرج على المنتجات</a>
+    <div class="hero-tags">
+      <span>الدفع عند الاستلام</span>
+      <span>الطلب على واتساب</span>
+    </div>
+  </section>
+
+  <div class="searchbar">
+    <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على منتج…" aria-label="ابحث في المنتجات">
+    <button class="search-clear" id="qClear" type="button" aria-label="مسح البحث" hidden>×</button>
+  </div>
+
+  <div class="chips" id="cats" role="tablist" aria-label="الأقسام"></div>
+
+  <section class="sec" id="products">
+    <div class="sec-head">
+      <h2>المنتجات</h2>
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="gridEmpty" hidden>
+      <p class="empty-ico" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="22" cy="22" r="11"/><path d="M30.5 30.5L39 39"/></svg>
+      </p>
+      <p>مفيش منتج بالاسم ده. جرّب كلمة تانية أو اختار قسم من فوق.</p>
+    </div>
+  </section>
+
+  <p class="samples" id="samplesNote" hidden></p>
+
+  <footer class="foot">
+    <p class="foot-brand">تلقي</p>
+    <p id="footNote">الدفع عند الاستلام • الطلب على واتساب</p>
+    <p class="muted small">الأسعار بالجنيه المصري</p>
+    <p class="foot-credit">حقوق محفوظة لـ محمد يحي 01016103131</p>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

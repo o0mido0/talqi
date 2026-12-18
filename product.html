@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المنتج — تلقي</title>
+<meta name="theme-color" content="#0f6b5c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="product" class="has-bottom-bar">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="icon-btn" href="index.html" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="brand brand-center" href="index.html">
+      <span class="brand-name">تلقي</span>
+    </a>
+    <a class="cart-btn" href="cart.html" aria-label="السلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4L6 8Z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg>
+      <span class="cart-count" id="cartCount" hidden>0</span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap" id="pdp"></main>
+
+<div class="bottom-bar" id="bottomBar" hidden>
+  <div class="bb-info">
+    <span class="bb-price" id="bbPrice">—</span>
+    <span class="bb-note" id="bbNote">الدفع عند الاستلام</span>
+  </div>
+  <div class="bb-actions">
+    <a class="btn btn-wa" id="waDirect" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>
+    <button class="btn btn-outline" id="addBtn" type="button">أضف للسلة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
