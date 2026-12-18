@@ -525,7 +525,8 @@
     commitAll: commitAll,
     fetchProducts: fetchProducts,
     getProducts: function () { return state.products.slice(); },
-    setProducts: function (list) { state.products = list; state.snapshot = JSON.stringify(list); }
+    setProducts: function (list) { state.products = list; state.snapshot = JSON.stringify(list); render(); },
+    render: render
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
