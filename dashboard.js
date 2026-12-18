@@ -87,7 +87,7 @@
       var raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
-      return (s && s.refresh_token) ? s : null;
+      return (s && s.refreshToken) ? s : null;
     } catch (e) { return null; }
   }
 
@@ -571,7 +571,7 @@
     var s = loadSession();
     if (!s) { showLogin(null); return; }
     state.session = s;
-    if (s.expires_at && s.expires_at - 60000 < Date.now()) {
+    if (s.expiresAt && s.expiresAt - 60000 < Date.now()) {
       refreshSession().then(function () {
         return Promise.all([loadOrders(), loadProducts()]);
       }).then(showDash).catch(function () {
