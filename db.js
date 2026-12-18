@@ -172,4 +172,51 @@ window.FB = {
       };
     });
   };
+
+  /* ---------- إضافات التطبيق: استعلام بشرط، قراءة مستند، حسابات العملاء ---------- */
+  window.fsQueryEq = function (coll, field, value, token, limit) {
+    var url = FB.base + ':runQuery?key=' + FB.apiKey;
+    var body = {
+      structuredQuery: {
+        from: [{ collectionId: coll }],
+        where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: enc(value) } },
+        limit: limit || 100
+      }
+    };
+    return fetch(url, { method: 'POST', headers: headers(token), body: JSON.stringify(body) })
+      .then(handle)
+      .then(function (rows) {
+        return (rows || []).filter(function (r) { return r.document; }).map(function (r) { return decDoc(r.document); });
+      });
+  };
+
+  window.fsGet = function (coll, id, token) {
+    var url = FB.base + '/' + coll + '/' + encodeURIComponent(id) + '?key=' + FB.apiKey;
+    return fetch(url, { headers: headers(token), cache: 'no-store' }).then(handle).then(decDoc);
+  };
+
+  window.fbSignUp = function (email, password) {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB.apiKey, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+    }).then(handle).then(function (d) {
+      return {
+        idToken: d.idToken,
+        refreshToken: d.refreshToken,
+        uid: d.localId,
+        email: d.email,
+        expiresAt: Date.now() + (Number(d.expiresIn || 3600) * 1000)
+      };
+    });
+  };
+
+  window.fbDeleteAccount = function (idToken) {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + FB.apiKey, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: idToken })
+    }).then(handle);
+  };
+
 })();
