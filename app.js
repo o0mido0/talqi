@@ -23,6 +23,8 @@
     auth: readAuth(),
     profile: null,
     lastOrder: null,
+    cats: CATS.slice(),
+    banners: [],
     route: { name: 'home' }
   };
 
@@ -40,7 +42,8 @@
     return null;
   }
   function catName(id) {
-    for (var i = 0; i < CATS.length; i++) { if (CATS[i].id === id) return CATS[i].name; }
+    var list = state.cats || CATS;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i].name; }
     return '';
   }
   function norm(s) {
@@ -262,7 +265,28 @@
     }).catch(function () {
       return fromFile().then(function (rows) { state.source = 'file'; return rows; });
     }).then(function (rows) {
-      var list = cleanList(rows);
+      var raw = Array.isArray(rows) ? rows : [];
+      var cats = raw.filter(function (r) { return r && r.kind === 'cat' && r.hidden !== true; });
+      var bans = raw.filter(function (r) { return r && r.kind === 'banner' && r.hidden !== true; });
+      var bySort = function (a, b) { return num(a.sort) - num(b.sort); };
+      if (cats.length) {
+        state.cats = cats.sort(bySort).map(function (c) {
+          return { id: String(c.id), name: String(c.name || ''), icon: String(c.icon || ''), img: String(c.img || '') };
+        });
+      } else {
+        state.cats = CATS.slice();
+      }
+      state.banners = bans.sort(bySort).map(function (b) {
+        return {
+          id: String(b.id),
+          slot: String(b.slot || 'hero'),
+          title: String(b.title || ''),
+          sub: String(b.sub || ''),
+          img: String(b.img || ''),
+          link: String(b.link || '')
+        };
+      });
+      var list = cleanList(raw.filter(function (r) { return !r || !r.kind || r.kind === 'product'; }));
       state.products = list;
       state.loading = false;
       try { localStorage.setItem(PKEY, JSON.stringify(list)); } catch (e) {}
@@ -270,6 +294,8 @@
       var cached = null;
       try { cached = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { cached = null; }
       state.products = cleanList(cached);
+      state.cats = CATS.slice();
+      state.banners = [];
       state.source = 'cache';
       state.loading = false;
     });
@@ -355,12 +381,22 @@
     var offers = state.products.filter(function (p) { return p.old > p.price; });
     var html = '';
 
-    html += '<section class="hero">' +
-      '<span class="hero-kicker">توصيل لكل مكان في أسيوط</span>' +
-      '<h1>' + esc(S.slogan || 'كل اللي البيت محتاجه في مكان واحد') + '</h1>' +
-      '<p>' + esc(S.intro || '') + '</p>' +
-      '<a class="hero-cta" href="#/cats">اتفرج على الأقسام</a>' +
-      '</section>';
+    var hero = (state.banners || []).filter(function (b) { return b.slot === 'hero'; })[0];
+    if (hero && (hero.img || hero.title)) {
+      html += '<a class="hero' + (hero.img ? ' hero-img' : '') + '" href="' + esc(hero.link || '#/cats') + '"' +
+        (hero.img ? ' style="background-image:linear-gradient(180deg,rgba(10,79,68,.15),rgba(10,79,68,.72)),url(' + esc(hero.img) + ')"' : '') + '>' +
+        '<span class="hero-kicker">' + esc(S.name || 'تلقي') + '</span>' +
+        '<h1>' + esc(hero.title || S.slogan || '') + '</h1>' +
+        (hero.sub ? '<p>' + esc(hero.sub) + '</p>' : '') +
+        '</a>';
+    } else {
+      html += '<section class="hero">' +
+        '<span class="hero-kicker">توصيل لكل مكان في أسيوط</span>' +
+        '<h1>' + esc(S.slogan || 'كل اللي البيت محتاجه في مكان واحد') + '</h1>' +
+        '<p>' + esc(S.intro || '') + '</p>' +
+        '<a class="hero-cta" href="#/cats">اتفرج على الأقسام</a>' +
+        '</section>';
+    }
 
     html += '<div class="trust">' +
       '<div>' + ico('truck', 20) + 'توصيل للباب</div>' +
@@ -371,15 +407,21 @@
     html += '<section class="sec"><div class="sec-head"><h2 class="sec-title">الأقسام</h2>' +
       '<a class="sec-link" href="#/cats">كل الأقسام</a></div>' + catTiles() + '</section>';
 
+    var offBan = (state.banners || []).filter(function (b) { return b.slot === 'offers'; })[0];
     if (offers.length) {
-      html += '<section class="sec"><div class="sec-head"><h2 class="sec-title">عروض النهاردة</h2>' +
-        '<a class="sec-link" href="#/offers">شوف الكل</a></div>' +
+      html += '<section class="sec"><div class="sec-head"><h2 class="sec-title">' +
+        esc(offBan && offBan.title ? offBan.title : 'عروض النهاردة') + '</h2>' +
+        '<a class="sec-link" href="' + esc(offBan && offBan.link ? offBan.link : '#/offers') + '">شوف الكل</a></div>' +
+        (offBan && offBan.img ? '<a href="' + esc(offBan.link || '#/offers') + '" class="rowban"><img src="' + esc(offBan.img) + '" alt="' + esc(offBan.title || '') + '" loading="lazy"></a>' : '') +
         '<div class="row">' + offers.slice(0, 8).map(function (p) { return pcard(p, { wide: true }); }).join('') + '</div></section>';
     }
 
+    var newBan = (state.banners || []).filter(function (b) { return b.slot === 'new'; })[0];
     var newest = state.products.slice().sort(function (a, b) { return b.sort - a.sort; }).slice(0, 8);
     if (newest.length > 3) {
-      html += '<section class="sec"><div class="sec-head"><h2 class="sec-title">وصل جديد</h2></div>' +
+      html += '<section class="sec"><div class="sec-head"><h2 class="sec-title">' +
+        esc(newBan && newBan.title ? newBan.title : 'وصل جديد') + '</h2></div>' +
+        (newBan && newBan.img ? '<a href="' + esc(newBan.link || '#/') + '" class="rowban"><img src="' + esc(newBan.img) + '" alt="' + esc(newBan.title || '') + '" loading="lazy"></a>' : '') +
         '<div class="row">' + newest.map(function (p) { return pcard(p, { wide: true }); }).join('') + '</div></section>';
     }
 
@@ -393,18 +435,21 @@
   };
 
   function catTiles() {
-    if (!CATS.length) return '';
+    var list = state.cats || CATS;
+    if (!list.length) return '';
     var icons = { home: 'box', tech: 'phone', care: 'shield', kids: 'grid' };
-    return '<div class="cats">' + CATS.map(function (c) {
-      return '<a class="cat" href="#/c/' + encodeURIComponent(c.id) + '">' +
-        '<span class="cat-ico">' + ico(icons[c.id] || 'grid', 26) + '</span>' +
+    return '<div class="cats">' + list.map(function (c) {
+      var inner = c.img
+        ? '<span class="cat-ico has-img"><img src="' + esc(c.img) + '" alt="" loading="lazy"></span>'
+        : '<span class="cat-ico">' + ico(c.icon || icons[c.id] || 'grid', 26) + '</span>';
+      return '<a class="cat" href="#/c/' + encodeURIComponent(c.id) + '">' + inner +
         '<span class="cat-name">' + esc(c.name) + '</span></a>';
     }).join('') + '</div>';
   }
 
   views.cats = function () {
     var html = '<div class="sec-head" style="margin-top:14px"><h2 class="sec-title">كل الأقسام</h2></div>' +
-      '<div class="list-card">' + CATS.map(function (c) {
+      '<div class="list-card">' + (state.cats || CATS).map(function (c) {
         var n = state.products.filter(function (p) { return p.cat === c.id; }).length;
         return '<a class="list-item" href="#/c/' + encodeURIComponent(c.id) + '">' +
           '<span class="li-ico">' + ico('grid', 19) + '</span>' +
