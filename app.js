@@ -5,7 +5,9 @@
   var S = window.STORE || {};
   var CUR = S.currency || 'ج.م';
   var KEY = 'souq_cart_v1';
-  var PRODUCTS = (S.products || []).slice();
+  var PCACHE = 'talqi_products_v1';
+  var PRODUCTS = [];
+  var loadState = 'loading';   /* loading | ok | cached | failed */
   var CATS = S.categories || [];
 
   /* ---------- رسومات احتياطية لو منتج مالوش صورة ---------- */
@@ -47,6 +49,51 @@
       .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
       .replace(/[أإآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       .toLowerCase().trim();
+  }
+
+  /* ---------- تحميل المنتجات من products.json ---------- */
+  function cleanList(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (p) {
+      return p && p.id && p.name && isFinite(Number(p.price));
+    }).map(function (p) {
+      return {
+        id: String(p.id),
+        name: String(p.name),
+        cat: p.cat ? String(p.cat) : '',
+        price: Number(p.price),
+        old: p.old ? Number(p.old) : 0,
+        img: p.img ? String(p.img) : '',
+        desc: p.desc ? String(p.desc) : '',
+        sample: p.sample === true
+      };
+    });
+  }
+
+  function loadCatalogue() {
+    return fetch('products.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        var list = cleanList(Array.isArray(data) ? data : (data && data.products));
+        PRODUCTS = list;
+        loadState = 'ok';
+        try { localStorage.setItem(PCACHE, JSON.stringify(list)); } catch (e) {}
+      })
+      .catch(function () {
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem(PCACHE) || 'null'); } catch (e) { cached = null; }
+        var list = cleanList(cached);
+        PRODUCTS = list;
+        loadState = list.length ? 'cached' : 'failed';
+      });
+  }
+
+  function hasSamples() {
+    for (var i = 0; i < PRODUCTS.length; i++) { if (PRODUCTS[i].sample === true) return true; }
+    return false;
   }
 
   /* ---------- السلة ---------- */
@@ -156,7 +203,14 @@
     var chips = el('cats'), grid = el('grid'), count = el('count');
 
     var note = el('samplesNote');
-    if (note && S.showSampleBadges && S.samplesNote) { note.textContent = S.samplesNote; note.hidden = false; }
+    if (note) {
+      if (S.showSampleBadges !== false && hasSamples() && S.samplesNote) {
+        note.textContent = S.samplesNote;
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+    }
 
     var catsHtml = '<button class="chip" type="button" role="tab" data-cat="all" aria-selected="true">كل المنتجات</button>';
     CATS.forEach(function (c) {
@@ -173,7 +227,7 @@
       });
 
       grid.innerHTML = list.map(function (p) {
-        var badge = (S.showSampleBadges && p.sample !== false) ? '<em class="badge">تجريبي</em>' : '';
+        var badge = (S.showSampleBadges !== false && p.sample === true) ? '<em class="badge">تجريبي</em>' : '';
         var old = p.old ? '<s>' + Number(p.old).toLocaleString('en-US') + '</s>' : '';
         return '' +
           '<article class="card">' +
@@ -188,7 +242,16 @@
           '</article>';
       }).join('');
 
-      el('gridEmpty').hidden = list.length > 0;
+      var emptyBox = el('gridEmpty');
+      emptyBox.hidden = list.length > 0;
+      if (!list.length) {
+        var msg = emptyBox.querySelector('p:last-child');
+        if (msg) {
+          msg.textContent = loadState === 'failed'
+            ? 'مش قادرين نحمّل المنتجات دلوقتي. اتأكد من النت وجرّب تحديث الصفحة.'
+            : 'مفيش منتج بالاسم ده. جرّب كلمة تانية أو اختار قسم من فوق.';
+        }
+      }
       count.textContent = list.length + ' منتج';
     }
 
@@ -239,7 +302,7 @@
     }
 
     document.title = p.name + ' — ' + (S.name || '');
-    var badge = (S.showSampleBadges && p.sample !== false) ? '<em class="badge">منتج تجريبي</em>' : '';
+    var badge = (S.showSampleBadges !== false && p.sample === true) ? '<em class="badge">منتج تجريبي</em>' : '';
     var old = p.old ? '<s>' + Number(p.old).toLocaleString('en-US') + '</s>' : '';
 
     box.innerHTML = '' +
@@ -396,10 +459,12 @@
   /* ---------- تشغيل ---------- */
   function boot() {
     applyStore();
-    var page = document.body.getAttribute('data-page');
-    if (page === 'home') renderHome();
-    else if (page === 'product') renderProduct();
-    else if (page === 'cart') renderCart();
+    loadCatalogue().then(function () {
+      var page = document.body.getAttribute('data-page');
+      if (page === 'home') renderHome();
+      else if (page === 'product') renderProduct();
+      else if (page === 'cart') renderCart();
+    });
   }
 
   if (document.readyState === 'loading') {

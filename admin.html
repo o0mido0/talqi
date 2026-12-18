@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة المنتجات — تلقي</title>
+<meta name="theme-color" content="#0f6b5c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-page="admin">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="icon-btn" href="index.html" aria-label="رجوع للمتجر">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="brand brand-center" href="index.html">
+      <span class="brand-name">تلقي</span>
+    </a>
+    <span class="icon-btn ghost" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- الدخول بالكود -->
+  <section id="gate" hidden>
+    <h1 class="page-title">دخول الإدارة</h1>
+    <div class="adm-card">
+      <p class="adm-lead">الصق الكود اللي جبته من جيتهاب مرة واحدة بس. هيتحفظ على الموبايل ده لوحده، ومش هتكتبه تاني.</p>
+      <label class="field">
+        <span>الكود</span>
+        <input id="tok" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_...">
+      </label>
+      <p class="adm-err" id="gateErr" hidden></p>
+      <button class="btn btn-primary" id="gateBtn" type="button" style="width:100%">دخول</button>
+      <details class="adm-help">
+        <summary>إزاي أجيب الكود؟</summary>
+        <ol>
+          <li>افتح <b>github.com/settings/tokens/new</b> من متصفح الموبايل وانت مسجل دخول.</li>
+          <li>في خانة Note اكتب أي اسم زي «talqi»، وفي Scopes علّم على مربع <b>repo</b> (أول مربع فوق).</li>
+          <li>انزل تحت ودوس <b>Generate token</b>.</li>
+          <li>انسخ النص الطويل اللي بيبدأ بـ <b>ghp_</b> وحطه فوق ودوس دخول.</li>
+        </ol>
+        <p class="muted small">الكود ده بيتحفظ على الموبايل ده بس، ومش بيتبعت لأي حد ولا بيتحفظ في الموقع.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- قايمة المنتجات -->
+  <section id="app" hidden>
+    <div class="adm-head">
+      <h1 class="page-title">المنتجات</h1>
+      <span class="adm-count" id="count"></span>
+    </div>
+    <p class="adm-hint" id="hint" hidden></p>
+    <div class="adm-list" id="list"></div>
+    <div class="adm-actions">
+      <button class="btn btn-outline" id="addBtn" type="button">+ ضيف منتج</button>
+      <button class="btn btn-ghost" id="dropSamples" type="button" hidden>شيل المنتجات التجريبية كلها</button>
+    </div>
+    <p class="adm-foot"><button class="linkish" id="signOut" type="button">تغيير الكود</button></p>
+  </section>
+
+  <p class="adm-err" id="loadErr" hidden></p>
+
+  <!-- شريط الحفظ -->
+  <div class="adm-bar" id="bar" hidden>
+    <div class="adm-bar-in">
+      <p class="adm-status" id="status"></p>
+      <button class="btn btn-primary" id="saveBtn" type="button">حفظ ونشر</button>
+    </div>
+  </div>
+
+  <!-- شيت إضافة/تعديل منتج -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-in">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">منتج جديد</h2>
+        <button class="icon-btn" id="sheetClose" type="button" aria-label="قفل">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <div class="photo-pick">
+          <div class="photo-box" id="photoBox">مفيش صورة</div>
+          <label class="btn btn-outline" for="photo">صوّر أو اختار صورة</label>
+          <input id="photo" type="file" accept="image/*" hidden>
+        </div>
+        <label class="field">
+          <span>اسم المنتج</span>
+          <input id="fName" type="text" placeholder="مثال: منظّم أدراج قماشي">
+        </label>
+        <label class="field">
+          <span>السعر (ج.م)</span>
+          <input id="fPrice" type="number" inputmode="decimal" min="0" step="1" placeholder="185">
+        </label>
+        <label class="field">
+          <span>السعر قبل الخصم (اختياري)</span>
+          <input id="fOld" type="number" inputmode="decimal" min="0" step="1" placeholder="220">
+        </label>
+        <label class="field">
+          <span>القسم</span>
+          <select id="fCat"></select>
+        </label>
+        <label class="field">
+          <span>وصف قصير (اختياري)</span>
+          <textarea id="fDesc" rows="3" placeholder="جملتين عن المنتج ومقاسه"></textarea>
+        </label>
+        <label class="adm-check">
+          <input id="fSample" type="checkbox">
+          <span>منتج تجريبي — بيظهر عليه علامة «تجريبي» في المتجر</span>
+        </label>
+        <p class="adm-err" id="edErr" hidden></p>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn btn-outline" id="edCancel" type="button">إلغاء</button>
+        <button class="btn btn-primary grow" id="edSave" type="button">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</main>
+
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
