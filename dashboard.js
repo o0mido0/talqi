@@ -280,6 +280,7 @@
     return withToken(function (t) {
       return fsList(window.FB.colProducts, t, 300);
     }).then(function (rows) {
+      rows = rows.filter(function (r) { return !r.kind || r.kind === 'product'; });
       rows.sort(function (a, b) {
         var sa = Number(a.sort || 0), sb = Number(b.sort || 0);
         if (sa !== sb) return sa - sb;
@@ -362,10 +363,11 @@
     el('pDesc').value = p ? (p.descr || p.desc || '') : '';
     el('pErr').hidden = true;
     var sel = el('pCat');
-    sel.innerHTML = CATS.map(function (c) {
+    var cats = (window.__storeCats && window.__storeCats.length) ? window.__storeCats : CATS;
+    sel.innerHTML = cats.map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>';
     }).join('');
-    sel.value = p ? p.cat : (CATS[0] && CATS[0].id);
+    sel.value = p ? p.cat : (cats[0] && cats[0].id);
     el('pPrev').innerHTML = (p && p.img) ? '<img src="' + esc(p.img) + '" alt="">' : 'صورة';
     el('pPhoto').value = '';
     el('sheetBg').classList.add('show');
@@ -502,6 +504,7 @@
 
     el('tabOrders').addEventListener('click', function () { switchTab('orders'); });
     el('tabProducts').addEventListener('click', function () { switchTab('products'); });
+    el('tabLayout').addEventListener('click', function () { switchTab('layout'); });
 
     el('filters').addEventListener('click', function (e) {
       var b = e.target.closest('[data-f]');
@@ -559,10 +562,13 @@
     state.tab = tab;
     el('tabOrders').setAttribute('aria-selected', String(tab === 'orders'));
     el('tabProducts').setAttribute('aria-selected', String(tab === 'products'));
+    el('tabLayout').setAttribute('aria-selected', String(tab === 'layout'));
     el('ordersView').hidden = tab !== 'orders';
     el('productsView').hidden = tab !== 'products';
+    el('layoutView').hidden = tab !== 'layout';
     if (tab === 'orders') loadOrders().then(renderOrders).catch(function () {});
     if (tab === 'products') loadProducts().then(renderProducts).catch(function () {});
+    if (tab === 'layout' && window.LayoutTab) window.LayoutTab.open();
   }
 
   /* ---------- البدء ---------- */
