@@ -51,6 +51,7 @@
     <button type="button" role="tab" id="tabOrders" aria-selected="true">الطلبات</button>
     <button type="button" role="tab" id="tabProducts" aria-selected="false">المنتجات</button>
     <button type="button" role="tab" id="tabLayout" aria-selected="false">الأقسام والبنرات</button>
+    <button type="button" role="tab" id="tabShip" aria-selected="false">الشحن</button>
   </div>
 
   <!-- ---------- الطلبات ---------- -->
@@ -84,6 +85,31 @@
       <p class="lsec-note">بنر الرئيسية الكبير، وكمان عنوان وصورة صف «عروض النهاردة» وصف «وصل جديد».</p>
       <div id="bansList"></div>
       <div class="blank" id="bansBlank" hidden><b>مفيش بنرات</b>المتجر شغال بالبنر الافتراضي لحد ما تضيف بنر.</div>
+    </div>
+  </section>
+
+  <!-- ---------- الشحن ---------- -->
+  <section id="shipView" hidden>
+    <div class="lsec">
+      <div class="lsec-head"><h2>الشحن والتوصيل</h2></div>
+      <p class="lsec-note">حدّد مناطق التوصيل وسعر كل منطقة. السعر بيتضاف على الطلب تلقائي وبيظهر للعميل في السلة وقبل ما يأكد، والطلب بيحفظ المنطقة وسعرها وقت الطلب نفسه.</p>
+
+      <label class="list-item" style="padding:12px;gap:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px">
+        <input type="checkbox" id="shipOn" style="width:22px;height:22px;accent-color:#0f6b5c">
+        <span class="li-t">الشحن مفعّل — لو قفلته، الطلبات بتوصل من غير سعر شحن</span>
+      </label>
+
+      <div class="row2">
+        <label class="field"><span>سعر المنطقة الافتراضية (ج.م)</span>
+          <input id="shipDefaultFee" type="number" inputmode="decimal" min="0" step="1"></label>
+        <label class="field"><span>اسم المنطقة الافتراضية</span>
+          <input id="shipDefaultName" type="text" placeholder="باقي المحافظات"></label>
+      </div>
+
+      <div id="shipZones"></div>
+      <button class="btn btn-ghost btn-sm" id="addZoneBtn" type="button">+ منطقة جديدة</button>
+      <p class="err" id="shipErr" hidden></p>
+      <button class="btn btn-primary" id="saveShipBtn" type="button" style="margin-top:12px">حفظ إعدادات الشحن</button>
     </div>
   </section>
 
@@ -199,5 +225,6 @@
 <script src="db.js?v=7"></script>
 <script src="dashboard.js?v=8"></script>
 <script src="layout.js?v=1"></script>
+<script src="shipping.js?v=1"></script>
 </body>
 </html>
