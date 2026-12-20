@@ -325,8 +325,10 @@ a.hero{display:block;color:#fff}
   .cat-ico{width:66px;height:66px}
   .cat-name{font-size:12.5px}
 
-  .hero{min-height:340px;display:flex;flex-direction:column;justify-content:center;
+  .hero{min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
     padding:44px 48px;border-radius:26px}
+  .hero-kicker{align-self:flex-start}
+  .hero-cta{align-self:flex-start}
   .hero h1{font-size:36px;max-width:680px;line-height:1.25}
   .hero p{font-size:16.5px;max-width:560px}
   .hero-cta{margin-top:20px;padding:12px 24px;font-size:15px}
