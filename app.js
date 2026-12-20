@@ -25,6 +25,7 @@
     lastOrder: null,
     cats: CATS.slice(),
     banners: [],
+    ship: null,
     route: { name: 'home' }
   };
 
@@ -46,6 +47,68 @@
     for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i].name; }
     return '';
   }
+  var SHIP_DEFAULT = {
+    enabled: true,
+    defaultFee: 65,
+    defaultName: 'باقي المحافظات',
+    zones: [
+      { id: 'asyut', name: 'أسيوط', fee: 25, areas: 'اسيوط,أسيوط,ديروط,منفلوط,ابوتيج,أبوتيج,القوصية,صدفا,الغنايم,ساحل سليم,ابنوب,أبنوب,الفتح,البداري' },
+      { id: 'near', name: 'محافظات قريبة', fee: 45, areas: 'المنيا,سوهاج,قنا,الاقصر,الأقصر,اسوان,أسوان,بني سويف,الفيوم,الوادي الجديد,البحر الاحمر' }
+    ]
+  };
+  function shipCfg() {
+    if (state.ship && Array.isArray(state.ship.zones) && state.ship.zones.length) return state.ship;
+    return SHIP_DEFAULT;
+  }
+  function shipOn() { return shipCfg().enabled !== false; }
+  function minShipFee() {
+    var c = shipCfg(), m = null;
+    for (var i = 0; i < c.zones.length; i++) {
+      var f = num(c.zones[i].fee);
+      if (m === null || f < m) m = f;
+    }
+    return m === null ? num(c.defaultFee) : m;
+  }
+  function feeFor(zoneId) {
+    if (!shipOn()) return 0;
+    var c = shipCfg();
+    for (var i = 0; i < c.zones.length; i++) {
+      if (String(c.zones[i].id) === String(zoneId)) return num(c.zones[i].fee);
+    }
+    return num(c.defaultFee);
+  }
+  function matchZone(text) {
+    var t = norm(text);
+    if (!t) return null;
+    var c = shipCfg();
+    for (var i = 0; i < c.zones.length; i++) {
+      var areas = String(c.zones[i].areas || '').split(',');
+      for (var j = 0; j < areas.length; j++) {
+        var a = norm(areas[j]);
+        if (a.length > 2 && t.indexOf(a) > -1) return c.zones[i];
+      }
+    }
+    return null;
+  }
+  function zoneName(zoneId) {
+    var c = shipCfg();
+    for (var i = 0; i < c.zones.length; i++) {
+      if (String(c.zones[i].id) === String(zoneId)) return c.zones[i].name;
+    }
+    return c.defaultName || 'باقي المحافظات';
+  }
+  function zoneOptions(selected) {
+    var c = shipCfg(), out = '';
+    for (var i = 0; i < c.zones.length; i++) {
+      var z = c.zones[i];
+      out += '<option value="' + esc(z.id) + '"' + (String(z.id) === String(selected) ? ' selected' : '') + '>' +
+        esc(z.name) + ' — ' + money(z.fee) + '</option>';
+    }
+    out += '<option value=""' + (selected ? '' : ' selected') + '>' + esc(c.defaultName || 'باقي المحافظات') +
+      ' — ' + money(c.defaultFee) + '</option>';
+    return out;
+  }
+
   function norm(s) {
     return String(s || '')
       .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -298,6 +361,15 @@
       } else {
         state.cats = CATS.slice();
       }
+      var shipDoc = raw.filter(function (r) { return r && r.kind === 'shipping'; })[0];
+      state.ship = shipDoc ? {
+        enabled: shipDoc.enabled !== false,
+        defaultFee: num(shipDoc.defaultFee),
+        defaultName: String(shipDoc.defaultName || 'باقي المحافظات'),
+        zones: Array.isArray(shipDoc.zones) ? shipDoc.zones.map(function (z) {
+          return { id: String(z.id || ''), name: String(z.name || ''), areas: String(z.areas || ''), fee: num(z.fee) };
+        }) : []
+      } : null;
       state.banners = bans.sort(bySort).map(function (b) {
         return {
           id: String(b.id),
@@ -359,7 +431,31 @@
   }
 
   function statusLabel(k) {
-    return { new: 'جديد', contacted: 'تم التواصل', shipped: 'تم الشحن', delivered: 'تم التسليم', canceled: 'ملغي' }[k] || 'جديد';
+    return { new: 'تم الطلب', contacted: 'تم التأكيد', shipped: 'في الطريق', delivered: 'تم التسليم', canceled: 'ملغي' }[k] || 'تم الطلب';
+  }
+  function histAt(o, status) {
+    var h = Array.isArray(o.history) ? o.history : [];
+    for (var i = h.length - 1; i >= 0; i--) {
+      if (h[i] && h[i].status === status && h[i].at) return h[i].at;
+    }
+    return status === 'new' ? o.createdAt : '';
+  }
+  function timeline(o) {
+    var st = o.status || 'new';
+    if (st === 'canceled') {
+      return '<div class="tl"><div class="tl-row on cancel"><span class="tl-dot"></span>' +
+        '<span class="tl-name">ملغي</span><span class="tl-when">' + fmtWhen(histAt(o, 'canceled') || o.createdAt) + '</span></div></div>';
+    }
+    var steps = [{ k: 'new', l: 'تم الطلب' }, { k: 'contacted', l: 'تم التأكيد' }, { k: 'shipped', l: 'في الطريق' }, { k: 'delivered', l: 'تم التسليم' }];
+    var idx = 0;
+    for (var i = 0; i < steps.length; i++) if (steps[i].k === st) idx = i;
+    return '<div class="tl">' + steps.map(function (sp, i) {
+      var done = idx >= i;
+      var when = done ? histAt(o, sp.k) : '';
+      return '<div class="tl-row' + (done ? ' on' : '') + '"><span class="tl-dot"></span>' +
+        '<span class="tl-name">' + sp.l + '</span>' +
+        '<span class="tl-when">' + (when ? fmtWhen(when) : '') + '</span></div>';
+    }).join('') + '</div>';
   }
 
   /* ================= الهيدر والشريط ================= */
@@ -599,7 +695,7 @@
     }).join('') + '</div>' +
     '<div class="summary">' +
       '<div class="summary-row"><span>عدد القطع</span><span>' + cartQty() + '</span></div>' +
-      '<div class="summary-row"><span>التوصيل</span><span>' + esc(S.delivery || 'بنتفق عليه في واتساب') + '</span></div>' +
+      '<div class="summary-row"><span>الشحن</span><span>' + (shipOn() ? ('من ' + money(minShipFee()) + ' حسب المنطقة') : 'مجاني') + '</span></div>' +
       '<div class="summary-row total"><span>الإجمالي</span><span class="price">' + money(cartTotal()) + '</span></div>' +
     '</div>' +
     '<p class="hint">' + esc(S.payNote || 'الدفع عند الاستلام') + '</p>' + footer();
@@ -626,6 +722,7 @@
           '<input id="fPhone" name="phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + esc(prePhone) + '"></label>' +
         '<label class="field"><span>العنوان بالتفصيل</span>' +
           '<textarea id="fAddr" name="address" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة">' + esc(lastAddr) + '</textarea></label>' +
+        (shipOn() ? '<label class="field"><span>منطقة التوصيل</span><select id="fZone">' + zoneOptions('') + '</select></label>' : '') +
         '<label class="field"><span>ملاحظات (اختياري)</span>' +
           '<input id="fNote" name="note" placeholder="وقت مناسب للتوصيل أو أي حاجة تحب تقولها"></label>' +
         '<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">' +
@@ -638,9 +735,26 @@
       '</form>' +
       '<div class="summary">' +
         '<div class="summary-row"><span>المنتجات (' + cartQty() + ')</span><span>' + money(cartTotal()) + '</span></div>' +
-        '<div class="summary-row total"><span>الإجمالي</span><span class="price">' + money(cartTotal()) + '</span></div>' +
+        '<div class="summary-row"><span>الشحن</span><span id="shipLine">' + money(shipOn() ? feeFor('') : 0) + '</span></div>' +
+        '<div class="summary-row total"><span>الإجمالي</span><span class="price" id="grandLine">' + money(cartTotal() + (shipOn() ? feeFor('') : 0)) + '</span></div>' +
       '</div></div>';
-    return { html: html, heading: 'إتمام الطلب', back: '#/cart', cart: false };
+    return {
+      html: html, heading: 'إتمام الطلب', back: '#/cart', cart: false,
+      after: function () {
+        var sel = $('fZone'), addr = $('fAddr');
+        function refresh() {
+          var fee = shipOn() ? feeFor(sel ? sel.value : '') : 0;
+          if ($('shipLine')) $('shipLine').textContent = money(fee);
+          if ($('grandLine')) $('grandLine').textContent = money(cartTotal() + fee);
+        }
+        if (sel) sel.addEventListener('change', refresh);
+        if (addr) addr.addEventListener('input', function () {
+          var z = matchZone(addr.value);
+          if (z && sel) { sel.value = z.id; refresh(); }
+        });
+        refresh();
+      }
+    };
   };
 
   views.done = function () {
@@ -744,12 +858,7 @@
 
   function orderCard(o) {
     var st = o.status || 'new';
-    var steps = ['new', 'contacted', 'shipped', 'delivered'];
-    var idx = steps.indexOf(st);
-    var track = st === 'canceled' ? '' :
-      '<div class="track">' + steps.map(function (s, i) {
-        return '<span class="' + (idx >= i ? 'on' : '') + '"></span>';
-      }).join('') + '</div>';
+    var track = timeline(o);
     var items = Array.isArray(o.items) ? o.items : [];
     return '<div class="ocard">' +
       '<div class="ocard-top">' +
@@ -764,10 +873,17 @@
         return '<div class="ocard-item"><span>' + esc(nm) + ' × ' + num(it.qty) + '</span>' +
           '<span>' + money(pr * num(it.qty)) + '</span></div>';
       }).join('') + '</div>' +
-      '<div class="ocard-total"><span>الإجمالي</span><span class="price">' + money(items.reduce(function (s, it) {
+      '<div class="ocard-total"><span>المنتجات</span><span class="price">' + money(items.reduce(function (s, it) {
         var c = byId(it.id);
         return s + (c ? num(c.price) : num(it.price)) * num(it.qty);
       }, 0)) + '</span></div>' +
+      (num(o.shipFee) > 0 ? '<div class="ocard-total" style="border-top:0;padding-top:2px"><span>الشحن' +
+        (o.shipZone ? ' — ' + esc(o.shipZone) : '') + '</span><span>' + money(o.shipFee) + '</span></div>' : '') +
+      '<div class="ocard-total" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:8px"><span>الإجمالي</span><span class="price">' +
+        money(num(o.total) || items.reduce(function (s2, it) {
+          var c2 = byId(it.id);
+          return s2 + (c2 ? num(c2.price) : num(it.price)) * num(it.qty);
+        }, 0) + num(o.shipFee)) + '</span></div>' +
       track +
       '</div>';
   }
@@ -947,8 +1063,13 @@
     if (msg) msg.setAttribute('hidden', '');
     if (btn) { btn.disabled = true; btn.textContent = 'بنسجل طلبك…'; }
 
+    var zoneSel = $('fZone');
+    if (shipOn() && !zoneSel) return fail('اختار منطقة التوصيل.');
+    var shipFee = shipOn() ? feeFor(zoneSel ? zoneSel.value : '') : 0;
+    var shipZone = shipOn() ? zoneName(zoneSel ? zoneSel.value : '') : '';
     var items = lines.map(function (l) { return { id: l.p.id, name: l.p.name, price: num(l.p.price), qty: l.qty }; });
-    var total = items.reduce(function (s, it) { return s + it.price * it.qty; }, 0);
+    var itemsTotal = items.reduce(function (s, it) { return s + it.price * it.qty; }, 0);
+    var total = itemsTotal + shipFee;
     var code = 'TQ-' + String(Date.now()).slice(-6);
     var payload = {
       code: code,
@@ -959,6 +1080,9 @@
       note: note.trim(),
       items: items,
       count: items.reduce(function (s, it) { return s + it.qty; }, 0),
+      itemsTotal: itemsTotal,
+      shipZone: shipZone,
+      shipFee: shipFee,
       total: total,
       status: 'new',
       source: 'web',
@@ -973,6 +1097,7 @@
       'الموبايل: ' + phone + '\n' +
       'العنوان: ' + payload.address + '\n' +
       (note.trim() ? 'ملاحظات: ' + note.trim() + '\n' : '') +
+      (shipOn() ? ('الشحن (' + shipZone + '): ' + money(shipFee) + '\n') : '') +
       'الطلب:\n' + items.map(function (it) {
         return '• ' + it.name + ' × ' + it.qty + ' = ' + money(it.price * it.qty);
       }).join('\n') + '\n' +
