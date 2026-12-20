@@ -179,3 +179,10 @@ body[data-page="dash"]{ background:var(--bg); }
 /* ---------- الطلبات المشبوهة ---------- */
 .o-flag { margin: 0 0 8px; padding: 7px 10px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 12px; font-weight: 700; }
 #filters button.sus[aria-pressed="true"] { background: #8a4b00; color: #fff; border-color: #8a4b00; }
+
+/* ---------- تبويب الشحن ---------- */
+.zone{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.zone-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.zone-top b{font-size:13.5px}
+.zone-del{background:#fdecea;color:#c0392b;border-radius:9px;height:30px;padding:0 10px;font-size:12px;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
