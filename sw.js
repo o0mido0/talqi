@@ -1,5 +1,5 @@
 /* تلقي — ملف الخدمة: بيفتح التطبيق بسرعة وبيفضل شغال لو النت قطع */
-var CACHE = 'talqi-v6';
+var CACHE = 'talqi-v7';
 var SHELL = ['./', 'index.html', 'app.css?v=5', 'app.js?v=11', 'db.js?v=7', 'config.js', 'font.css',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 
