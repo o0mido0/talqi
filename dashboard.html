@@ -52,6 +52,7 @@
     <button type="button" role="tab" id="tabProducts" aria-selected="false">المنتجات</button>
     <button type="button" role="tab" id="tabLayout" aria-selected="false">الأقسام والبنرات</button>
     <button type="button" role="tab" id="tabShip" aria-selected="false">الشحن</button>
+    <button type="button" role="tab" id="tabSettings" aria-selected="false">إعدادات المتجر</button>
   </div>
 
   <!-- ---------- الطلبات ---------- -->
@@ -110,6 +111,22 @@
       <button class="btn btn-ghost btn-sm" id="addZoneBtn" type="button">+ منطقة جديدة</button>
       <p class="err" id="shipErr" hidden></p>
       <button class="btn btn-primary" id="saveShipBtn" type="button" style="margin-top:12px">حفظ إعدادات الشحن</button>
+    </div>
+  </section>
+
+  <!-- ---------- إعدادات المتجر ---------- -->
+  <section id="settingsView" hidden>
+    <div class="lsec">
+      <div class="lsec-head"><h2>إعدادات المتجر</h2></div>
+      <p class="lsec-note">الكلام اللي بيظهر في أول الموقع وفي الفوتر. اكتبه زي ما تحب يظهر للعميل بالظبط.</p>
+      <label class="field"><span>اسم المتجر</span>
+        <input id="storeName" type="text" placeholder="تلقي" maxlength="40"></label>
+      <label class="field"><span>الجملة التعريفية (تحت الاسم)</span>
+        <input id="storeSlogan" type="text" placeholder="كل اللي البيت محتاجه في مكان واحد" maxlength="80"></label>
+      <label class="field"><span>النص الترحيبي (أول الصفحة)</span>
+        <input id="storeIntro" type="text" placeholder="اطلب في دقيقة على واتساب، وادفع لما الطلب يوصلك." maxlength="120"></label>
+      <p class="err" id="setMsg" hidden></p>
+      <button class="btn btn-primary" id="saveSettingsBtn" type="button" style="margin-top:12px">حفظ الإعدادات</button>
     </div>
   </section>
 
@@ -223,7 +240,7 @@
 
 <script src="config.js"></script>
 <script src="db.js?v=7"></script>
-<script src="dashboard.js?v=8"></script>
+<script src="dashboard.js?v=9"></script>
 <script src="layout.js?v=1"></script>
 <script src="shipping.js?v=1"></script>
 </body>
