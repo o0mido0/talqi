@@ -230,13 +230,17 @@
     return items.map(lineTruth);
   }
   /* إشارات الطلب المشبوه: بوت أو كتالوج مختلف */
+  var SIGNALS_SINCE = Date.parse('2026-12-20T13:29:00+02:00');
   function orderFlags(o) {
     var f = [];
-    var hp = (o.hp == null ? '' : String(o.hp)).trim();
-    if (hp) f.push('خانة مخفية متملية');
-    var el = Number(o.elapsed);
-    if (!isFinite(el) || el < 3) f.push('اتسجل في أقل من 3 ثواني');
-    if (!o.device) f.push('من غير جهاز معروف');
+    var old = new Date(o.createdAt || 0).getTime() < SIGNALS_SINCE;
+    if (!old) {
+      var hp = (o.hp == null ? '' : String(o.hp)).trim();
+      if (hp) f.push('خانة مخفية متملية');
+      var el = Number(o.elapsed);
+      if (!isFinite(el) || el < 3) f.push('اتسجل في أقل من 3 ثواني');
+      if (!o.device) f.push('من غير جهاز معروف');
+    }
     var lines = orderLines(o);
     if (lines.some(function (l) { return l.missing || l.nameBad || l.priceBad; })) f.push('سطر مش مطابق للكتالوج');
     if (Math.abs(orderCatalogueTotal(o) - Number(o.total || 0)) > 0.001) f.push('الإجمالي مختلف عن الكتالوج');
