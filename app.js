@@ -484,6 +484,25 @@
       (v.cart === false ? '' : cartBtn) + '</div></header>';
   }
 
+  /* ---------- هيدر الديسكتوب (شاشة كبيرة) ---------- */
+  function dtop(r) {
+    var cats = (state.cats || []).slice(0, 7).map(function (c) {
+      var on = (r.name === 'category' && String(r.id) === String(c.id)) ? ' class="on"' : '';
+      return '<a href="#/c/' + esc(c.id) + '"' + on + '>' + esc(c.name) + '</a>';
+    }).join('');
+    var n = cartQty();
+    return '<header class="dtop"><div class="dtop-in">' +
+      '<a class="dtop-logo" href="#/">' + esc(S.name || 'تلقي') + '</a>' +
+      '<form class="dsearch" data-act="search-form" role="search">' +
+        '<input id="dq" name="q" type="search" placeholder="دور على منتج…" aria-label="بحث">' +
+        '<button type="submit" aria-label="ابحث">' + ico('search', 19) + '</button>' +
+      '</form>' +
+      '<nav class="dcats" aria-label="أقسام المتجر">' + cats + '</nav>' +
+      '<a class="dcart" href="#/cart" aria-label="السلة">' + ico('cart', 22) +
+        '<span>السلة</span>' + (n ? '<b>' + n + '</b>' : '') + '</a>' +
+      '</div></header>';
+  }
+
   function nav(r) {
     var active = { home: 'home', category: 'cats', search: 'cats', cats: 'cats', offers: 'cats', cart: 'cart', account: 'account', orders: 'account' }[r.name] || '';
     function item(key, href, label, icon) {
@@ -683,7 +702,7 @@
         heading: 'السلة', back: '#/', cart: false
       };
     }
-    var html = '<div style="margin-top:14px">' + lines.map(function (l) {
+    var html = '<div class="cart-grid"><div class="cart-lines">' + lines.map(function (l) {
       return '<div class="line">' +
         '<div class="line-img">' + (l.p.img ? '<img src="' + esc(l.p.img) + '" alt="" loading="lazy">' : '') + '</div>' +
         '<div class="line-body">' +
@@ -704,7 +723,8 @@
       '<div class="summary-row"><span>عدد القطع</span><span>' + cartQty() + '</span></div>' +
       '<div class="summary-row"><span>الشحن</span><span>' + (shipOn() ? ('من ' + money(minShipFee()) + ' حسب المنطقة') : 'مجاني') + '</span></div>' +
       '<div class="summary-row total"><span>الإجمالي</span><span class="price">' + money(cartTotal()) + '</span></div>' +
-    '</div>' +
+      '<a class="btn btn-primary btn-block cart-cta" href="#/checkout">إتمام الطلب</a>' +
+    '</div></div>' +
     '<p class="hint">' + esc(S.payNote || 'الدفع عند الاستلام') + '</p>' + footer();
     var buybar = '<div class="buybar"><div style="flex:1"><div class="muted small">الإجمالي</div>' +
       '<div class="price" style="font-size:18px">' + money(cartTotal()) + '</div></div>' +
@@ -721,7 +741,8 @@
     var p = state.profile || {};
     var lastAddr = (p.addresses && p.addresses.length) ? p.addresses[0] : '';
     var prePhone = p.phone || (state.auth && !isEmail(state.auth.email) ? digits(state.auth.email.split('@')[0]) : '');
-    var html = '<div style="margin-top:14px">' +
+    var html = '<div class="co-grid">' +
+      '<div class="co-form">' +
       '<form class="form" id="checkoutForm" novalidate>' +
         '<label class="field"><span>الاسم</span>' +
           '<input id="fName" name="name" autocomplete="name" placeholder="اسمك اللي هنكلمك بيه" value="' + esc(p.name || '') + '"></label>' +
@@ -739,7 +760,7 @@
         '<p class="msg err" id="cMsg" hidden></p>' +
         '<button class="btn btn-primary btn-block" id="cBtn" type="submit">تأكيد الطلب</button>' +
         '<p class="hint">الطلب بيتسجل عندنا الأول، وبعدين بنفتحلك واتساب تبعته وتأكد معانا. ' + esc(S.payNote || '') + '</p>' +
-      '</form>' +
+      '</form></div>' +
       '<div class="summary">' +
         '<div class="summary-row"><span>المنتجات (' + cartQty() + ')</span><span>' + money(cartTotal()) + '</span></div>' +
         '<div class="summary-row"><span>الشحن</span><span id="shipLine">' + money(shipOn() ? feeFor('') : 0) + '</span></div>' +
@@ -937,7 +958,7 @@
     state.route = r;
     var v = (views[r.name] || views.home)(r) || {};
     var app = $('app');
-    app.innerHTML = header(r, v) + '<main class="wrap">' + (v.html || '') + '</main>' +
+    app.innerHTML = dtop(r) + header(r, v) + '<main class="wrap">' + (v.html || '') + '</main>' +
       (v.buybar ? '' : nav(r)) + (v.buybar || '');
     app.setAttribute('data-route', r.name);
     app.style.paddingBottom = v.buybar ? '96px' : '';
