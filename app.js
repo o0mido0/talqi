@@ -753,7 +753,7 @@
         (shipOn() ? '<label class="field"><span>منطقة التوصيل</span><select id="fZone">' + zoneOptions('') + '</select></label>' : '') +
         '<label class="field"><span>ملاحظات (اختياري)</span>' +
           '<input id="fNote" name="note" placeholder="وقت مناسب للتوصيل أو أي حاجة تحب تقولها"></label>' +
-        '<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">' +
+        '<div aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">' +
           '<label>العنوان التاني<input id="fHp" name="hp" type="text" tabindex="-1" autocomplete="off"></label>' +
         '</div>' +
         (state.auth ? '<label class="list-item" style="padding:6px 2px;gap:8px;border:0"><input type="checkbox" id="fSave" checked style="width:20px;height:20px;accent-color:#0f6b5c"><span class="li-t" style="font-weight:600">احفظ العنوان ده لحسابي</span></label>' : '') +
