@@ -361,6 +361,13 @@
       } else {
         state.cats = CATS.slice();
       }
+      var setDoc = raw.filter(function (r) { return r && r.kind === 'settings'; })[0];
+      if (setDoc) {
+        if (setDoc.storeName) { S.name = String(setDoc.storeName); }
+        if (setDoc.slogan) { S.slogan = String(setDoc.slogan); }
+        if (setDoc.intro) { S.intro = String(setDoc.intro); }
+        try { document.title = S.name + ' — ' + (S.slogan || 'المتجر'); } catch (e) {}
+      }
       var shipDoc = raw.filter(function (r) { return r && r.kind === 'shipping'; })[0];
       state.ship = shipDoc ? {
         enabled: shipDoc.enabled !== false,
@@ -464,7 +471,7 @@
       '<span class="dot" id="cartDot" hidden>0</span></a>';
     if (r.name === 'home') {
       return '<header class="hdr"><div class="hdr-in">' +
-        '<a class="logo" href="#/">تلقي</a>' + searchForm('', 'q') + cartBtn +
+        '<a class="logo" href="#/">' + esc(S.name || 'تلقي') + '</a>' + searchForm('', 'q') + cartBtn +
         '</div></header>';
     }
     var back = '<a class="hdr-back" href="' + (v.back || '#/') + '" aria-label="رجوع">' + ico('back', 20) + '</a>';
