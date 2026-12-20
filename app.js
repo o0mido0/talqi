@@ -957,7 +957,7 @@
         if (wa) { try { window.open(wa, '_blank'); } catch (e) {} }
       }, 600);
     }).catch(function () {
-      if (msg) { msg.textContent = 'مقدرناش نسجل الطلب على السيرفر. تقدر تبعته على واتساب على طول.'; msg.removeAttribute('hidden'); }
+      if (msg) { msg.textContent = 'مقدرناش نسجل الطلب ده على السيرفر. لو المنتجات اللي في الطلب كتير، قسّمه على أكتر من طلب صغير، أو ابعته على واتساب على طول.'; msg.removeAttribute('hidden'); }
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'ابعت الطلب على واتساب';

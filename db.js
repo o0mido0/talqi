@@ -153,6 +153,7 @@ window.FB = {
       return {
         idToken: d.idToken,
         refreshToken: d.refreshToken,
+        uid: d.localId,
         email: d.email,
         expiresAt: Date.now() + (Number(d.expiresIn || 3600) * 1000)
       };

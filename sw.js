@@ -1,6 +1,6 @@
 /* تلقي — ملف الخدمة: بيفتح التطبيق بسرعة وبيفضل شغال لو النت قطع */
-var CACHE = 'talqi-v5';
-var SHELL = ['./', 'index.html', 'app.css?v=4', 'app.js?v=8', 'db.js?v=6', 'config.js', 'font.css',
+var CACHE = 'talqi-v6';
+var SHELL = ['./', 'index.html', 'app.css?v=4', 'app.js?v=9', 'db.js?v=7', 'config.js', 'font.css',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
@@ -32,10 +32,15 @@ self.addEventListener('fetch', function (e) {
   var isImg = /\.(png|jpe?g|webp|svg)$/i.test(url.pathname);
 
   if (isDoc) {
+    /* بنخزّن صفحة المتجر الأساسية بس، عشان صفحة تانية زي لوحة التحكم
+       ما تبقش هي واجهة التطبيق وقت ما النت يقطع */
+    var isShell = (url.pathname === '/' || /\/index\.html$/.test(url.pathname));
     e.respondWith(
       fetch(req).then(function (r) {
-        var copy = r.clone();
-        caches.open(CACHE).then(function (c) { c.put('index.html', copy); });
+        if (isShell) {
+          var copy = r.clone();
+          caches.open(CACHE).then(function (c) { c.put('index.html', copy); });
+        }
         return r;
       }).catch(function () {
         return caches.match('index.html').then(function (r) { return r || caches.match('./'); });
