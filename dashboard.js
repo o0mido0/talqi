@@ -11,9 +11,9 @@
   var SESSION_KEY = 'talqi_admin_session_v1';
 
   var STATUSES = [
-    { key: 'new', label: 'جديد' },
-    { key: 'contacted', label: 'تم التواصل' },
-    { key: 'shipped', label: 'تم الشحن' },
+    { key: 'new', label: 'تم الطلب' },
+    { key: 'contacted', label: 'تم التأكيد' },
+    { key: 'shipped', label: 'في الطريق' },
     { key: 'delivered', label: 'تم التسليم' },
     { key: 'canceled', label: 'ملغي' }
   ];
@@ -295,10 +295,13 @@
       itemsHtml(o.items) +
       (function () {
         var cat = orderCatalogueTotal(o);
-        var sent = Number(o.total || 0);
-        var diff = Math.abs(cat - sent) > 0.001;
-        return '<div class="o-total"><span>الإجمالي حسب الكتالوج</span><span class="amt">' + money(cat) + '</span></div>' +
-          (diff ? '<div class="o-warn">⚠ الطلب وصل بإجمالي ' + money(sent) + ' — يتحصّل ' + money(cat) + ' حسب أسعار الكتالوج</div>' : '');
+        var ship = Number(o.shipFee || 0);
+        var sentItems = (o.itemsTotal === 0 || o.itemsTotal) ? Number(o.itemsTotal) : Number(o.total || 0) - ship;
+        var diff = Math.abs(cat - sentItems) > 0.001;
+        return '<div class="o-total"><span>المنتجات حسب الكتالوج</span><span class="amt">' + money(cat) + '</span></div>' +
+          (ship > 0 ? '<div class="o-total" style="border-top:0"><span>الشحن' + (o.shipZone ? ' — ' + esc(o.shipZone) : '') + '</span><span class="amt">' + money(ship) + '</span></div>' : '') +
+          '<div class="o-total" style="border-top:1px dashed var(--line)"><span>الإجمالي</span><span class="amt">' + money(Number(o.total || 0)) + '</span></div>' +
+          (diff ? '<div class="o-warn">⚠ الطلب وصل بإجمالي منتجات ' + money(sentItems) + ' — يتحصّل ' + money(cat) + ' حسب أسعار الكتالوج</div>' : '');
       })() +
       '<div class="o-status">' + statusBtns +
         '<button type="button" class="del" data-del="' + o.id + '">حذف</button>' +
@@ -321,10 +324,13 @@
     var o = state.orders.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!o) return;
     var before = o.status;
+    var hist = Array.isArray(o.history) ? o.history.slice() : [];
+    hist.push({ status: status, at: new Date().toISOString() });
     o.status = status;
+    o.history = hist;
     renderOrders();
     withToken(function (t) {
-      return fsPatch(window.FB.colOrders, id, { status: status, updatedAt: new Date() }, t);
+      return fsPatch(window.FB.colOrders, id, { status: status, history: hist, updatedAt: new Date() }, t);
     }).then(function () {
       toast('الحالة اتغيرت لـ ' + statusLabel(status));
     }).catch(function () {
@@ -577,6 +583,7 @@
     el('tabOrders').addEventListener('click', function () { switchTab('orders'); });
     el('tabProducts').addEventListener('click', function () { switchTab('products'); });
     el('tabLayout').addEventListener('click', function () { switchTab('layout'); });
+    el('tabShip').addEventListener('click', function () { switchTab('ship'); });
 
     el('filters').addEventListener('click', function (e) {
       var b = e.target.closest('[data-f]');
@@ -635,12 +642,15 @@
     el('tabOrders').setAttribute('aria-selected', String(tab === 'orders'));
     el('tabProducts').setAttribute('aria-selected', String(tab === 'products'));
     el('tabLayout').setAttribute('aria-selected', String(tab === 'layout'));
+    el('tabShip').setAttribute('aria-selected', String(tab === 'ship'));
     el('ordersView').hidden = tab !== 'orders';
     el('productsView').hidden = tab !== 'products';
     el('layoutView').hidden = tab !== 'layout';
+    el('shipView').hidden = tab !== 'ship';
     if (tab === 'orders') loadOrders().then(renderOrders).catch(function () {});
     if (tab === 'products') loadProducts().then(renderProducts).catch(function () {});
     if (tab === 'layout' && window.LayoutTab) window.LayoutTab.open();
+    if (tab === 'ship' && window.ShipTab) window.ShipTab.open();
   }
 
   /* ---------- البدء ---------- */
