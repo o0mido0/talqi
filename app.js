@@ -892,6 +892,11 @@
     return '<footer class="foot"><b>' + esc(S.name || 'تلقي') + '</b>' +
       '<div>' + esc(S.payNote || '') + ' • ' + esc(S.delivery || '') + '</div>' +
       '<div class="small">الأسعار بالجنيه المصري</div>' +
+      '<div class="foot-links">' +
+        '<a href="about.html">مين إحنا</a>' +
+        '<a href="returns.html">الاستبدال والاسترجاع</a>' +
+        '<a href="terms.html">الشروط والأحكام</a>' +
+      '</div>' +
       '</footer>';
   }
 
