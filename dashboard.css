@@ -186,3 +186,20 @@ body[data-page="dash"]{ background:var(--bg); }
 .zone-top b{font-size:13.5px}
 .zone-del{background:#fdecea;color:#c0392b;border-radius:9px;height:30px;padding:0 10px;font-size:12px;font-weight:700}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ================== شاشة كبيرة ================== */
+@media (min-width:1024px){
+  .dash-wrap{max-width:1200px;padding:20px 24px 80px}
+  .dash-top{max-width:1200px;margin:0 auto}
+  .tabs{max-width:760px}
+  .stats{grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat .v{font-size:26px}
+  .prod{padding:12px 14px}
+  .prod .thumb{width:76px;height:76px}
+  .lrow{padding:12px 14px}
+  .lrow .lacts{max-width:none}
+  .sheet{max-width:680px;border-radius:20px;margin-bottom:6vh}
+  .row2{grid-template-columns:1fr 1fr}
+  .filters{flex-wrap:wrap}
+  .login{max-width:440px}
+}
