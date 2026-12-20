@@ -362,3 +362,13 @@ a.hero{display:block;color:#fff}
   .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .wrap,.dtop-in,.foot{max-width:1320px}
 }
+
+@media (min-width:1024px) and (max-width:1279px){
+  .dtop-in{gap:12px;padding:10px 16px}
+  .dsearch{max-width:250px}
+  .dcats{gap:2px}
+  .dcats a{font-size:13px;padding:6px 6px}
+  .dcart span{display:none}
+  .wrap{padding:0 16px 32px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+}
