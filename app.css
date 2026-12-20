@@ -259,6 +259,8 @@ input,textarea,select{font-family:inherit;font-size:var(--t-base);color:inherit}
 /* ---------- الفوتر ---------- */
 .foot{text-align:center;padding:26px 0 10px;color:var(--ink-3);font-size:12px;line-height:1.9}
 .foot b{color:var(--brand);font-size:15px;display:block;margin-bottom:2px}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px}
+.foot-links a{color:var(--brand);font-size:12.5px;text-decoration:underline;opacity:.9}
 
 @media (min-width:520px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
