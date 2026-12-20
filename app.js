@@ -53,6 +53,28 @@
       .toLowerCase().trim();
   }
   function digits(s) { return String(s || '').replace(/[^\d]/g, ''); }
+  /* ---------- إشارات ضد الطلبات الآلية ---------- */
+  var formAt = 0;
+  function devId() {
+    try {
+      var d = localStorage.getItem('talqi_dev');
+      if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('talqi_dev', d); }
+      return d;
+    } catch (e) { return ''; }
+  }
+  function recentOrders() {
+    try {
+      var a = JSON.parse(localStorage.getItem('talqi_ord_ts') || '[]');
+      var now = Date.now();
+      return (Array.isArray(a) ? a : []).filter(function (t) { return now - t < 600000; });
+    } catch (e) { return []; }
+  }
+  function noteOrder() {
+    try {
+      var a = recentOrders(); a.push(Date.now());
+      localStorage.setItem('talqi_ord_ts', JSON.stringify(a.slice(-20)));
+    } catch (e) {}
+  }
   function fmtWhen(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -588,6 +610,7 @@
   };
 
   views.checkout = function () {
+    formAt = Date.now();
     var lines = cartLines();
     if (!lines.length) {
       return { html: '<div class="empty" style="margin-top:24px">' + ico('cart', 42) + '<p>السلة فاضية.</p></div>', heading: 'إتمام الطلب', back: '#/cart', cart: false };
@@ -605,6 +628,9 @@
           '<textarea id="fAddr" name="address" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة">' + esc(lastAddr) + '</textarea></label>' +
         '<label class="field"><span>ملاحظات (اختياري)</span>' +
           '<input id="fNote" name="note" placeholder="وقت مناسب للتوصيل أو أي حاجة تحب تقولها"></label>' +
+        '<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">' +
+          '<label>العنوان التاني<input id="fHp" name="hp" type="text" tabindex="-1" autocomplete="off"></label>' +
+        '</div>' +
         (state.auth ? '<label class="list-item" style="padding:6px 2px;gap:8px;border:0"><input type="checkbox" id="fSave" checked style="width:20px;height:20px;accent-color:#0f6b5c"><span class="li-t" style="font-weight:600">احفظ العنوان ده لحسابي</span></label>' : '') +
         '<p class="msg err" id="cMsg" hidden></p>' +
         '<button class="btn btn-primary btn-block" id="cBtn" type="submit">تأكيد الطلب</button>' +
@@ -901,6 +927,7 @@
     var phone = digits(($('fPhone') || {}).value || '');
     var addr = ($('fAddr') || {}).value || '';
     var note = ($('fNote') || {}).value || '';
+    var hp = ($('fHp') || {}).value || '';
     var save = $('fSave');
     var msg = $('cMsg'), btn = $('cBtn');
     function fail(t) {
@@ -908,6 +935,9 @@
       if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الطلب'; }
     }
 
+    if (hp.trim()) return fail('مش قادرين نسجل الطلب ده. جرّب تاني أو ابعته على واتساب.');
+    if (formAt && Date.now() - formAt < 3000) return fail('استنى لحظة صغيرة وجرّب تاني.');
+    if (recentOrders().length >= 3) return fail('عندك طلبات كتير في وقت قصير. كمّل معانا على واتساب.');
     if (name.trim().length < 2) return fail('اكتب اسمك.');
     if (phone.length < 8) return fail('اكتب رقم موبايل صح.');
     if (addr.trim().length < 5) return fail('اكتب العنوان بالتفصيل عشان نوصلك.');
@@ -932,6 +962,9 @@
       total: total,
       status: 'new',
       source: 'web',
+      hp: hp.trim(),
+      elapsed: formAt ? Math.round((Date.now() - formAt) / 1000) : 0,
+      device: devId(),
       createdAt: new Date()
     };
 
@@ -957,6 +990,7 @@
         saveProfile({ name: payload.name, phone: phone, addresses: list.slice(0, 5) });
       }
       state.lastOrder = { code: code, wa: wa, total: total };
+      noteOrder();
       writeCart({});
       if (location.hash === '#/done') render(); else location.hash = '#/done';
       setTimeout(function () {

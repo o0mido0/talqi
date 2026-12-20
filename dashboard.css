@@ -175,3 +175,7 @@ body[data-page="dash"]{ background:var(--bg); }
 .o-item.bad { background: #fff6f5; border-radius: 10px; }
 .o-item .flag { color: #b3261e; font-size: 11px; font-weight: 700; }
 .o-warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #fdecea; color: #b3261e; font-size: 12px; font-weight: 600; }
+
+/* ---------- الطلبات المشبوهة ---------- */
+.o-flag { margin: 0 0 8px; padding: 7px 10px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 12px; font-weight: 700; }
+#filters button.sus[aria-pressed="true"] { background: #8a4b00; color: #fff; border-color: #8a4b00; }

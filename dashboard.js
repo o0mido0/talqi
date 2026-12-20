@@ -193,8 +193,11 @@
     STATUSES.forEach(function (s) { counts[s.key] = 0; });
     state.orders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
 
+    var suspect = state.orders.filter(function (o) { return orderFlags(o).length > 0; }).length;
     var html = '<button type="button" data-f="all" aria-pressed="' + (state.filter === 'all') + '">' +
-      'الكل <span class="n">' + counts.all + '</span></button>';
+      'الكل <span class="n">' + counts.all + '</span></button>' +
+      '<button type="button" class="sus" data-f="suspect" aria-pressed="' + (state.filter === 'suspect') + '">' +
+      'مشبوه <span class="n">' + suspect + '</span></button>';
     STATUSES.forEach(function (s) {
       html += '<button type="button" data-f="' + s.key + '" aria-pressed="' + (state.filter === s.key) + '">' +
         s.label + ' <span class="n">' + (counts[s.key] || 0) + '</span></button>';
@@ -226,6 +229,19 @@
     var items = Array.isArray(o.items) ? o.items : [];
     return items.map(lineTruth);
   }
+  /* إشارات الطلب المشبوه: بوت أو كتالوج مختلف */
+  function orderFlags(o) {
+    var f = [];
+    var hp = (o.hp == null ? '' : String(o.hp)).trim();
+    if (hp) f.push('خانة مخفية متملية');
+    var el = Number(o.elapsed);
+    if (!isFinite(el) || el < 3) f.push('اتسجل في أقل من 3 ثواني');
+    if (!o.device) f.push('من غير جهاز معروف');
+    var lines = orderLines(o);
+    if (lines.some(function (l) { return l.missing || l.nameBad || l.priceBad; })) f.push('سطر مش مطابق للكتالوج');
+    if (Math.abs(orderCatalogueTotal(o) - Number(o.total || 0)) > 0.001) f.push('الإجمالي مختلف عن الكتالوج');
+    return f;
+  }
   function orderCatalogueTotal(o) {
     return orderLines(o).reduce(function (s, l) { return s + l.price * l.qty; }, 0);
   }
@@ -254,6 +270,10 @@
         (st === s.key) + '">' + s.label + '</button>';
     }).join('');
     return '<article class="order ' + esc(st) + '" data-order="' + o.id + '">' +
+      (function () {
+        var fl = orderFlags(o);
+        return fl.length ? '<div class="o-flag">⚠ مشبوه: ' + esc(fl.join(' · ')) + '</div>' : '';
+      })() +
       '<div class="o-head">' +
         '<span class="o-no">' + (o.code ? esc(o.code) : 'طلب #' + esc(o.id)) + '</span>' +
         '<span class="o-time">' + esc(fmtWhen(o.createdAt)) + '</span>' +
@@ -286,6 +306,7 @@
     renderStats();
     renderFilters();
     var list = state.orders.filter(function (o) {
+      if (state.filter === 'suspect') return orderFlags(o).length > 0;
       return state.filter === 'all' || o.status === state.filter;
     });
     el('ordersList').innerHTML = list.map(orderHtml).join('');
