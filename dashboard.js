@@ -584,6 +584,8 @@
     el('tabProducts').addEventListener('click', function () { switchTab('products'); });
     el('tabLayout').addEventListener('click', function () { switchTab('layout'); });
     el('tabShip').addEventListener('click', function () { switchTab('ship'); });
+    el('tabSettings').addEventListener('click', function () { switchTab('settings'); });
+    el('saveSettingsBtn').addEventListener('click', function () { saveSettings(); });
 
     el('filters').addEventListener('click', function (e) {
       var b = e.target.closest('[data-f]');
@@ -643,14 +645,49 @@
     el('tabProducts').setAttribute('aria-selected', String(tab === 'products'));
     el('tabLayout').setAttribute('aria-selected', String(tab === 'layout'));
     el('tabShip').setAttribute('aria-selected', String(tab === 'ship'));
+    el('tabSettings').setAttribute('aria-selected', String(tab === 'settings'));
     el('ordersView').hidden = tab !== 'orders';
     el('productsView').hidden = tab !== 'products';
     el('layoutView').hidden = tab !== 'layout';
     el('shipView').hidden = tab !== 'ship';
+    el('settingsView').hidden = tab !== 'settings';
     if (tab === 'orders') loadOrders().then(renderOrders).catch(function () {});
     if (tab === 'products') loadProducts().then(renderProducts).catch(function () {});
     if (tab === 'layout' && window.LayoutTab) window.LayoutTab.open();
     if (tab === 'ship' && window.ShipTab) window.ShipTab.open();
+    if (tab === 'settings') loadSettings();
+  }
+
+
+  /* ---------- إعدادات المتجر (الاسم، الجملة، النص الترحيبي) ---------- */
+  var SETTINGS_ID = 'talqi_settings';
+
+  function loadSettings() {
+    var msg = el('setMsg');
+    if (msg) { msg.hidden = true; }
+    withToken(function (t) { return window.fsGet(window.FB.colProducts, SETTINGS_ID, t); })
+      .then(function (d) {
+        if (!d) return;
+        if (el('storeName')) el('storeName').value = d.storeName || '';
+        if (el('storeSlogan')) el('storeSlogan').value = d.slogan || '';
+        if (el('storeIntro')) el('storeIntro').value = d.intro || '';
+      })
+      .catch(function () { /* أول مرة: مفيش إعدادات محفوظة */ });
+  }
+
+  function saveSettings() {
+    var msg = el('setMsg'), btn = el('saveSettingsBtn');
+    var name = (el('storeName').value || '').trim();
+    var slogan = (el('storeSlogan').value || '').trim();
+    var intro = (el('storeIntro').value || '').trim();
+    if (name.length < 2) { msg.textContent = 'اكتب اسم المتجر'; msg.hidden = false; return; }
+    msg.hidden = true;
+    btn.disabled = true; btn.textContent = 'بيتحفظ…';
+    var body = { kind: 'settings', storeName: name, slogan: slogan, intro: intro, updatedAt: new Date() };
+    withToken(function (t) { return window.fsSet(window.FB.colProducts, SETTINGS_ID, body, t); })
+      .then(function () { toast('إعدادات المتجر اتحفظت وظهرت في الموقع'); })
+      .catch(function () { msg.textContent = 'ماعرفناش نحفظ. جرّب تاني.'; msg.hidden = false; })
+      .then(function () { btn.disabled = false; btn.textContent = 'حفظ الإعدادات'; });
   }
 
   /* ---------- البدء ---------- */
