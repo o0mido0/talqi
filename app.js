@@ -892,7 +892,6 @@
     return '<footer class="foot"><b>' + esc(S.name || 'تلقي') + '</b>' +
       '<div>' + esc(S.payNote || '') + ' • ' + esc(S.delivery || '') + '</div>' +
       '<div class="small">الأسعار بالجنيه المصري</div>' +
-      '<div class="small" style="margin-top:6px;opacity:.8">حقوق محفوظة لـ محمد يحي 01016103131</div>' +
       '</footer>';
   }
 
