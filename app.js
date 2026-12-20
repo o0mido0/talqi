@@ -732,10 +732,16 @@
       '</div>' +
       '<div class="ocard-when">' + fmtWhen(o.createdAt) + '</div>' +
       '<div class="ocard-items">' + items.map(function (it) {
-        return '<div class="ocard-item"><span>' + esc(it.name) + ' × ' + num(it.qty) + '</span>' +
-          '<span>' + money(num(it.price) * num(it.qty)) + '</span></div>';
+        var c = byId(it.id);
+        var nm = c ? c.name : it.name;
+        var pr = c ? num(c.price) : num(it.price);
+        return '<div class="ocard-item"><span>' + esc(nm) + ' × ' + num(it.qty) + '</span>' +
+          '<span>' + money(pr * num(it.qty)) + '</span></div>';
       }).join('') + '</div>' +
-      '<div class="ocard-total"><span>الإجمالي</span><span class="price">' + money(o.total) + '</span></div>' +
+      '<div class="ocard-total"><span>الإجمالي</span><span class="price">' + money(items.reduce(function (s, it) {
+        var c = byId(it.id);
+        return s + (c ? num(c.price) : num(it.price)) * num(it.qty);
+      }, 0)) + '</span></div>' +
       track +
       '</div>';
   }

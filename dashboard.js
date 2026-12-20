@@ -71,6 +71,15 @@
     if (p.indexOf('0') === 0) p = '20' + p.slice(1);
     return 'https://wa.me/' + p;
   }
+  function waOrderHref(o) {
+    var p = digits(o.phone);
+    if (p.indexOf('0') === 0) p = '20' + p.slice(1);
+    var lines = orderLines(o).map(function (l) {
+      return '• ' + l.name + ' × ' + l.qty + ' = ' + money(l.price * l.qty);
+    });
+    var txt = 'طلب ' + (o.code || '') + '\n' + lines.join('\n') + '\nالإجمالي: ' + money(orderCatalogueTotal(o));
+    return 'https://wa.me/' + p + '?text=' + encodeURIComponent(txt);
+  }
   function telHref(phone) { return 'tel:' + String(phone || '').replace(/\s/g, ''); }
 
   /* ---------- الجلسة ---------- */
@@ -169,8 +178,9 @@
     state.orders.forEach(function (o) {
       if (o.status === 'canceled') return;
       var t = new Date(o.createdAt);
-      if (t >= monthStart) { monC++; monT += Number(o.total || 0); }
-      if (t >= today) { dayC++; dayT += Number(o.total || 0); }
+      var amt = orderCatalogueTotal(o);
+      if (t >= monthStart) { monC++; monT += amt; }
+      if (t >= today) { dayC++; dayT += amt; }
     });
     el('statDayCount').textContent = dayC;
     el('statDayTotal').textContent = money(dayT);
@@ -192,15 +202,46 @@
     el('filters').innerHTML = html;
   }
 
+  /* الحقيقة من الكتالوج: بنجيب اسم وسعر المنتج بالـ id، مش اللي الطلب بعته */
+  function catOf(id) {
+    for (var i = 0; i < state.products.length; i++) {
+      if (String(state.products[i].id) === String(id)) return state.products[i];
+    }
+    return null;
+  }
+  function lineTruth(it) {
+    var qty = Number(it.qty || 1);
+    var sentName = String(it.name || '');
+    var sentPrice = Number(it.price || 0);
+    var c = catOf(it.id);
+    if (!c) return { name: sentName, price: sentPrice, qty: qty, missing: true, nameBad: false, priceBad: false };
+    var catName = String(c.name || '');
+    var catPrice = Number(c.price || 0);
+    return {
+      name: catName, price: catPrice, qty: qty, missing: false,
+      nameBad: sentName !== catName, priceBad: Math.abs(sentPrice - catPrice) > 0.001
+    };
+  }
+  function orderLines(o) {
+    var items = Array.isArray(o.items) ? o.items : [];
+    return items.map(lineTruth);
+  }
+  function orderCatalogueTotal(o) {
+    return orderLines(o).reduce(function (s, l) { return s + l.price * l.qty; }, 0);
+  }
   function itemsHtml(items) {
     if (!Array.isArray(items) || !items.length) return '';
     var rows = items.map(function (it) {
-      var qty = Number(it.qty || 1);
-      var price = Number(it.price || 0);
-      return '<div class="o-item">' +
-        '<span class="nm">' + esc(it.name || '') + '</span>' +
-        '<span class="qty">' + qty + ' ×</span>' +
-        '<span class="pr">' + money(qty * price) + '</span>' +
+      var l = lineTruth(it);
+      var bad = l.missing || l.nameBad || l.priceBad;
+      var warn = l.missing ? 'المنتج مش في الكتالوج'
+        : (l.nameBad && l.priceBad) ? 'الاسم والسعر مختلفين عن الكتالوج'
+        : l.nameBad ? 'الاسم مختلف عن الكتالوج'
+        : l.priceBad ? 'السعر مختلف عن الكتالوج' : '';
+      return '<div class="o-item' + (bad ? ' bad' : '') + '">' +
+        '<span class="nm">' + esc(l.name) + (bad ? ' <b class="flag">⚠ ' + esc(warn) + '</b>' : '') + '</span>' +
+        '<span class="qty">' + l.qty + ' ×</span>' +
+        '<span class="pr">' + money(l.qty * l.price) + '</span>' +
       '</div>';
     }).join('');
     return '<div class="o-items">' + rows + '</div>';
@@ -222,13 +263,19 @@
         '<span class="o-name">' + esc(o.name) + '</span>' +
         '<span class="o-actions">' +
           '<a href="' + esc(telHref(o.phone)) + '">اتصال</a>' +
-          '<a class="wa" href="' + esc(waHref(o.phone)) + '" target="_blank" rel="noopener">واتساب</a>' +
+          '<a class="wa" href="' + esc(waOrderHref(o)) + '" target="_blank" rel="noopener">واتساب</a>' +
         '</span>' +
       '</div>' +
       '<p class="o-addr">' + esc(o.address) + '<br><span dir="ltr">' + esc(o.phone) + '</span></p>' +
       (o.note ? '<p class="o-note">ملاحظات: ' + esc(o.note) + '</p>' : '') +
       itemsHtml(o.items) +
-      '<div class="o-total"><span>الإجمالي</span><span class="amt">' + money(o.total) + '</span></div>' +
+      (function () {
+        var cat = orderCatalogueTotal(o);
+        var sent = Number(o.total || 0);
+        var diff = Math.abs(cat - sent) > 0.001;
+        return '<div class="o-total"><span>الإجمالي حسب الكتالوج</span><span class="amt">' + money(cat) + '</span></div>' +
+          (diff ? '<div class="o-warn">⚠ الطلب وصل بإجمالي ' + money(sent) + ' — يتحصّل ' + money(cat) + ' حسب أسعار الكتالوج</div>' : '');
+      })() +
       '<div class="o-status">' + statusBtns +
         '<button type="button" class="del" data-del="' + o.id + '">حذف</button>' +
       '</div>' +
