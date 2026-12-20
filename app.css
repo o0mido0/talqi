@@ -262,6 +262,10 @@ input,textarea,select{font-family:inherit;font-size:var(--t-base);color:inherit}
 .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px}
 .foot-links a{color:var(--brand);font-size:12.5px;text-decoration:underline;opacity:.9}
 
+
+/* ---------- الديسكتوب (شاشة كمبيوتر) ---------- */
+.dtop{display:none}
+.cart-cta{display:none}
 @media (min-width:520px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .app{max-width:560px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
@@ -287,3 +291,71 @@ a.hero{display:block;color:#fff}
 .tl-row.cancel.on{color:var(--danger)}
 .tl-name{flex:1}
 .tl-when{font-size:11px;color:var(--ink-3);font-weight:500}
+
+/* ================== شاشة كبيرة: من 1024px وطالع ================== */
+@media (min-width:1024px){
+  body{background:var(--bg)}
+  .app{max-width:none;margin:0;box-shadow:none;padding-bottom:0!important}
+  .hdr{display:none}
+  .bnav{display:none!important}
+  .buybar{display:none!important}
+  .cart-cta{display:flex;margin-top:12px}
+
+  .dtop{display:block;position:sticky;top:0;z-index:60;background:var(--bg-2);border-bottom:1px solid var(--line)}
+  .dtop-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px 24px}
+  .dtop-logo{flex:none;font-size:21px;font-weight:800;color:var(--brand);letter-spacing:-.3px}
+  .dsearch{flex:1 1 auto;max-width:400px;display:flex;align-items:center;gap:6px;
+    background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px}
+  .dsearch input{flex:1;min-width:0;border:0;background:none;font-size:14.5px;padding:8px 4px;color:var(--ink)}
+  .dsearch input:focus{outline:none}
+  .dsearch button{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff}
+  .dcats{flex:1 1 auto;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+  .dcats a{font-size:14px;font-weight:600;color:var(--ink-2);padding:8px 10px;border-radius:10px}
+  .dcats a:hover,.dcats a:focus-visible{background:var(--brand-soft);color:var(--brand)}
+  .dcats a.on{color:var(--brand);background:var(--brand-soft)}
+  .dcart{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;
+    color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:9px 14px}
+  .dcart b{background:var(--accent);color:#241a06;border-radius:999px;font-size:12px;padding:1px 7px}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px 40px}
+  .sec{margin-top:34px}
+  .sec-title{font-size:22px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .cats{grid-template-columns:repeat(6,1fr);gap:14px}
+  .cat-ico{width:66px;height:66px}
+  .cat-name{font-size:12.5px}
+
+  .hero{min-height:340px;display:flex;flex-direction:column;justify-content:center;
+    padding:44px 48px;border-radius:26px}
+  .hero h1{font-size:36px;max-width:680px;line-height:1.25}
+  .hero p{font-size:16.5px;max-width:560px}
+  .hero-cta{margin-top:20px;padding:12px 24px;font-size:15px}
+  a.hero.hero-img{aspect-ratio:1200/630;min-height:0;justify-content:flex-end;padding:40px 44px;
+    background-size:cover;background-position:center}
+
+  .pdp{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:40px;align-items:start}
+  .pdp-img{grid-column:1;grid-row:1 / span 20;margin-top:8px}
+  .pdp > *:not(.pdp-img){grid-column:2}
+  .pdp h1{font-size:26px;margin-top:0}
+  .pdp-price .price{font-size:30px}
+  .pdp-desc{font-size:15px;max-width:56ch}
+  .pdp .btn-block{max-width:340px}
+
+  .cart-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start;margin-top:18px}
+  .co-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start;margin-top:18px}
+  .co-form .form{max-width:640px}
+  .summary{margin-top:0;position:sticky;top:92px}
+  .line{margin-bottom:12px}
+
+  .foot{max-width:1240px;margin:24px auto 0;padding:36px 0 24px;border-top:1px solid var(--line)}
+  .foot-links{gap:10px 22px;margin-top:12px}
+  .foot-links a{font-size:13px}
+  .samples{max-width:820px}
+  .empty{max-width:520px;margin-inline:auto}
+  .btn-block{max-width:360px}
+}
+
+@media (min-width:1400px){
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .wrap,.dtop-in,.foot{max-width:1320px}
+}
