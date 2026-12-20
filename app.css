@@ -274,3 +274,14 @@ a.hero{display:block;color:#fff}
 .rowban img{width:100%;height:110px;object-fit:cover;display:block}
 .cat-ico.has-img{padding:0;overflow:hidden;background:var(--tint)}
 .cat-ico.has-img img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+
+/* ---------- مراحل الطلب ---------- */
+.tl{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.tl-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);padding:4px 0}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.tl-row.on{color:var(--ink);font-weight:700}
+.tl-row.on .tl-dot{background:var(--brand)}
+.tl-row.cancel.on .tl-dot{background:var(--danger)}
+.tl-row.cancel.on{color:var(--danger)}
+.tl-name{flex:1}
+.tl-when{font-size:11px;color:var(--ink-3);font-weight:500}
