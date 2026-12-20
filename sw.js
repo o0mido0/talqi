@@ -1,6 +1,6 @@
 /* تلقي — ملف الخدمة: بيفتح التطبيق بسرعة وبيفضل شغال لو النت قطع */
-var CACHE = 'talqi-v10';
-var SHELL = ['./', 'index.html', 'app.css?v=7', 'app.js?v=15', 'db.js?v=7', 'config.js', 'font.css',
+var CACHE = 'talqi-v11';
+var SHELL = ['./', 'index.html', 'app.css?v=8', 'app.js?v=16', 'db.js?v=7', 'config.js', 'font.css',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
